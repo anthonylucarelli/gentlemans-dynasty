@@ -80,6 +80,33 @@ for y in YRS:
             trades.append(dict(id=t["transaction_id"],y=y,leg=t["leg"],date=dt.strftime("%b %-d, %Y"),ts=t["created"],sides=ss,
                                assets=sum(len(s["players"])+len(s["picks"]) for s in ss),
                                open=any(p.get("future") or int(p["season"])>=CY for s in ss for p in s["picks"]) or y==CFG["cur"]))
+# trades the commissioner fully undid: every player sent back within a few weeks, and
+# (when Sleeper still tracks the pick) every traded future pick back with its sender
+comm=collections.defaultdict(list)
+for y in YRS:
+    om={r["roster_id"]:r["owner_id"] for r in json.load(open(f"raw/{y}/rosters.json"))}
+    for f in glob.glob(f"raw/{y}/tx*.json"):
+        for x in json.load(open(f)):
+            if x["type"]=="commissioner" and x["status"]=="complete":
+                for pid,rid in (x.get("adds") or {}).items():comm[pid].append((start_idx(y,x["leg"]),om.get((x.get("drops") or {}).get(pid)),om.get(rid)))
+tpo={}
+try:
+    cy=CFG["cur"];om=ownmap_cur={r["roster_id"]:r["owner_id"] for r in json.load(open(f"raw/{cy}/rosters.json"))}
+    for x in json.load(open(f"raw/{cy}/traded_picks.json")):tpo[(str(x["season"]),x["round"],x["roster_id"])]=om.get(x["owner_id"])
+except Exception:pass
+for tr in trades:
+    pos=start_idx(tr["y"],tr["leg"]);moved=[(s["own"],p) for s in tr["sides"] for p in s["players"]]
+    if not moved:continue
+    back=all(any(c[1]==own and c[2]==p["frm"] and pos<=c[0]<=pos+4 for c in comm.get(p["pid"],[])) for own,p in moved)
+    if back:
+        for s in tr["sides"]:
+            for k in s["picks"]:
+                cur=tpo.get((k["season"],k["round"],next((r for r,o in ownmap_cur.items() if o==k["orig"]),None))) if tpo else None
+                if k.get("future") and tpo and (cur or k["orig"])!=k["frm"]:back=False
+    tr["reversed"]=back
+    if back:
+        tr["open"]=False
+        for s in tr["sides"]:s["pts"]=0
 trades.sort(key=lambda t:t["ts"])
 for i,t in enumerate(trades):t["n"]=i+1
 print(len(trades),"trades;",sum(len(t["sides"])>2 for t in trades),"multi-team")

@@ -29,6 +29,7 @@ for y in YRS:
     last=17 if not force else max(1,min(int(state["week"]),17))
     for w in range(1,last+1):jobs.append((f"{B}/matchups/{w}",f"raw/{y}/m{w}.json",force))
     for r in range(0,19):jobs.append((f"{B}/transactions/{r}",f"raw/{y}/tx{r}.json",force))
+    if force:jobs.append((f"{B}/traded_picks",f"raw/{y}/traded_picks.json",True))
 pl="raw/players.json"
 jobs.append((f"{API}/players/nfl",pl,not os.path.exists(pl) or (datetime.datetime.now().timestamp()-os.path.getmtime(pl))>6*86400))
 with cf.ThreadPoolExecutor(6) as ex:list(ex.map(lambda a:get(*a),jobs))

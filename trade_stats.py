@@ -7,6 +7,8 @@ for t in T:
     t["when"]="Offseason" if d<START[t["y"]] else f"Week {t['leg']}"
     t["phase"]="Offseason" if d<START[t["y"]] else ("Weeks 1–4" if t["leg"]<=4 else "Weeks 5–8" if t["leg"]<=8 else "Weeks 9–12" if t["leg"]<=12 else "Weeks 13+")
 O={"trades":T}
+T_ALL=T;T=[t for t in T if not t.get("reversed")]
+O["reversed"]=[t["n"] for t in T_ALL if t.get("reversed")]
 closed=[t for t in T if not t["open"]]
 O["lopsided"]=[t["n"] for t in sorted(T,key=lambda t:-t["diff"])[:6]]
 O["balanced"]=[t["n"] for t in sorted([t for t in closed if min(s["pts"] for s in t["sides"])>=150],key=lambda t:t["diff"])[:5]]
