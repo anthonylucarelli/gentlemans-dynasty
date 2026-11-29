@@ -1055,7 +1055,7 @@ function renderLookup(name){
   const close=()=>{ul.hidden=true;q.setAttribute("aria-expanded","false");sel=-1};
   const paint=()=>{ul.innerHTML=hits.map((h,i)=>`<li role="option" id="plo${i}" aria-selected="${i===sel}" data-i="${i}"><span><b>${esc(h.n)}</b> <small>${esc(h.pos)} · ${esc(h.nfl)}</small></span><small>${h.cur?N(h.cur):"not rostered"}</small></li>`).join("")||`<li style="cursor:default"><small>No player by that name has been on a roster here.</small></li>`;
     ul.hidden=false;q.setAttribute("aria-expanded","true");q.setAttribute("aria-activedescendant",sel>=0?"plo"+sel:"")};
-  const clearCard=()=>{$("plCard").innerHTML="";if(location.hash.startsWith("#p-")){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}};
+  const clearCard=()=>{$("plCard").innerHTML="";window.__curPlayer=null;if(location.hash.startsWith("#p-")){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}};
   q.addEventListener("input",()=>{const s=norm(q.value).trim();if(!s)clearCard();if(s.length<2){close();return}
     hits=list.filter(h=>h.k.includes(s)).sort((a,b)=>(b.k.startsWith(s)||b.k.split(" ").some(w=>w.startsWith(s)))-(a.k.startsWith(s)||a.k.split(" ").some(w=>w.startsWith(s)))||b.tot-a.tot).slice(0,8);sel=hits.length?0:-1;paint()});
   q.addEventListener("keydown",e=>{if(ul.hidden)return;if(e.key==="ArrowDown"){sel=Math.min(hits.length-1,sel+1);paint();e.preventDefault()}else if(e.key==="ArrowUp"){sel=Math.max(0,sel-1);paint();e.preventDefault()}else if(e.key==="Enter"&&sel>=0){pick(hits[sel]);e.preventDefault()}else if(e.key==="Escape")close()});
@@ -1066,10 +1066,11 @@ function renderLookup(name){
     try{history.pushState(null,"","#p-"+slug(h.n))}catch(e){}
     const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;$("lookup").scrollIntoView({behavior:rm?"auto":"smooth",block:"start"})};
   window.__playerIndex=list;
+  window.__restorePlayer=pid=>{if(pid){const h=list.find(x=>x.pid===pid);if(h){q.value=h.n;show(pid)}}else{q.value="";$("plCard").innerHTML="";window.__curPlayer=null}};
   $("plQuick").innerHTML=`<span style="color:var(--mute);font-size:14px;align-self:center">Try:</span>`+[...list.slice(0,5),list.find(h=>h.n==="Alvin Kamara"),list.find(h=>h.n==="Puka Nacua")].filter(Boolean).map(h=>`<button type="button" data-p="${h.pid}">${esc(h.n)}</button>`).join("");
   $("plQuick").onclick=e=>{const b=e.target.closest("button");if(b)pick(list.find(h=>h.pid===b.dataset.p))};
   const acq=r=>{const k=r[3],x=r[4];if(k==="trade")return`<span class="badge">Trade ${esc(x)}${r[5]?` from ${N(r[5])}`:""}</span>`;if(k==="waiver")return`<span class="badge">Waiver claim ${esc(x)}</span>`;if(k==="free agent")return`<span class="badge">Free agent pickup</span>`;if(k==="rookie draft")return`<span class="badge">Rookie draft ${esc(x)}</span>`;if(k==="startup draft")return`<span class="badge">Startup draft, ${esc(x)}</span>`;if(k==="handover")return`<span class="badge">Took over the team${r[5]?` from ${N(r[5])}`:""}</span>`;return k?`<span class="badge">${esc(k)}</span>`:""};
-  function show(pid){const v=P[pid];if(!v)return;const[n,pos,nfl,age,rows,best,tot,trs]=v,cur=rows[rows.length-1][9]==="current"?rows[rows.length-1][0]:null,mgrs=new Set(rows.map(r=>r[0])).size,starts=rows.reduce((a,r)=>a+r[6],0),wks=rows.reduce((a,r)=>a+r[8],0);
+  function show(pid){const v=P[pid];if(!v)return;window.__curPlayer=pid;const[n,pos,nfl,age,rows,best,tot,trs]=v,cur=rows[rows.length-1][9]==="current"?rows[rows.length-1][0]:null,mgrs=new Set(rows.map(r=>r[0])).size,starts=rows.reduce((a,r)=>a+r[6],0),wks=rows.reduce((a,r)=>a+r[8],0);
     const b=best[0];
     $("plCard").innerHTML=`<div class="card pcard"><div class="phead"><h3>${esc(n)}</h3><p>${esc(pos)} · ${esc(nfl)}${age?` · age ${age}`:""} · ${cur?`on <b style="color:var(--ink)">${N(cur)}</b> now`:"not on a roster now"}</p></div>
       <div class="awards" style="margin-bottom:18px">${[["Starter points here",f1(tot),`for ${mgrs} manager${mgrs>1?"s":""}`],["Starts",starts,`${wks} weeks on a roster`],["Best game",b?f2(b[0]):"–",b?`${b[1]} · ${b[3]||"Week "+b[2]} for ${name(b[4])}`:"never started"],["Teams",rows.length===mgrs?mgrs:`${mgrs} (${rows.length} stints)`,trs.filter(x=>!x[5]).length?`traded ${trs.filter(x=>!x[5]).length} time${trs.filter(x=>!x[5]).length>1?"s":""}`:"never traded"]].map(([h,x,p])=>`<div class="card aw"><h3>${esc(h)}</h3><b>${esc(String(x))}</b><p>${esc(p)}</p></div>`).join("")}</div>
@@ -1134,13 +1135,21 @@ const HGLOSS={
 {
   const box=$("backBtn"),stack=[];
   const show=()=>{box.classList.toggle("show",stack.length>0);$("backGo").textContent=stack.length>1?`Back (${stack.length})`:"Back to where you were"};
-  window.__saveSpot=el=>{const r=el.getBoundingClientRect();stack.push({el,off:r.top,y:scrollY,hash:location.hash});if(stack.length>10)stack.shift();show()};
+  window.__saveSpot=el=>{const r=el.getBoundingClientRect(),cont=el.closest("[id]"),sel=el.matches("a.tl")?`a.tl[data-t="${el.dataset.t}"]`:`a.plink[data-pid="${el.dataset.pid}"]`;
+    stack.push({el,off:r.top,y:scrollY,hash:location.hash,pid:window.__curPlayer||null,cont:cont&&cont.id,sel,nth:cont?[...cont.querySelectorAll(sel)].indexOf(el):-1});if(stack.length>10)stack.shift();show()};
+  const locate=s=>{if(s.el&&s.el.isConnected)return s.el;const c=s.cont&&document.getElementById(s.cont);if(!c)return null;const all=c.querySelectorAll(s.sel);return all[Math.max(0,s.nth)]||all[0]||null};
   $("backGo").addEventListener("click",()=>{const s=stack.pop();if(!s){show();return}
-    let y=s.y;if(s.el&&s.el.isConnected){const r=s.el.getBoundingClientRect();if(r.height||r.width)y=scrollY+r.top-s.off}
-    const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-    try{history.replaceState(null,"",s.hash||location.pathname+location.search)}catch(e){}
-    scrollTo({top:Math.max(0,y),behavior:rm?"auto":"smooth"});
-    if(s.el&&s.el.isConnected){s.el.classList.remove("flashlink");void s.el.offsetWidth;s.el.classList.add("flashlink")}
+    const changed=(s.pid||null)!==(window.__curPlayer||null);
+    if(changed&&window.__restorePlayer)window.__restorePlayer(s.pid);   // put back the player card that was open
+    const finish=()=>{const el=locate(s);let y=s.y;
+      if(el){if(window.__reveal&&el.closest("section"))window.__reveal(el.closest("section").id);const r=el.getBoundingClientRect();if(r.height||r.width)y=scrollY+r.top-s.off}
+      const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try{history.replaceState(null,"",s.hash||location.pathname+location.search)}catch(e){}
+      scrollTo({top:Math.max(0,y),behavior:rm?"auto":"smooth"});
+      if(el){el.classList.remove("flashlink");void el.offsetWidth;el.classList.add("flashlink");
+        // nudge into place once scrolling and any re-layout have settled
+        let last=-1,tries=0;const settle=()=>{const top=el.getBoundingClientRect().top;if(Math.abs(top-last)<1||tries++>25){if(Math.abs(top-s.off)>3)scrollBy(0,top-s.off)}else{last=top;setTimeout(settle,80)}};setTimeout(settle,250)}};
+    changed?setTimeout(finish,120):finish();   // give the restored card a moment to get its links
     show()});
   $("backX").addEventListener("click",()=>{stack.length=0;show()});
   addEventListener("keydown",e=>{if(e.key==="Escape"&&stack.length&&!document.activeElement.closest("#plq")){stack.length=0;show()}});
