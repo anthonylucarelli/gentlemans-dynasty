@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" id="fav" href="data:,">
 <title>Gentleman's Dynasty League</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -200,6 +201,12 @@ html{scroll-padding-top:72px}
 .pb.RB{background:light-dark(#dcf2ea,#0f3a2d);color:light-dark(#0c6247,#86e0bf)}
 .pb.WR{background:light-dark(#dfe9f7,#132f52);color:light-dark(#1b4c88,#9cc4f2)}
 .pb.TE{background:light-dark(#fcead3,#45290b);color:light-dark(#8f4706,#ffc488)}
+.mhead{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(16px,2.5vw,28px);align-items:start}
+.mhead .kpis{grid-column:1/-1}
+.lgav{display:block;width:clamp(64px,8vw,104px);aspect-ratio:1;border-radius:18px;background:#fff;box-shadow:0 0 0 3px #a71930,0 8px 24px rgba(0,0,0,.35);margin-top:4px;overflow:hidden}
+.lgav img{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1.42)}
+.lgav[hidden]{display:none}
+@media(max-width:600px){.mhead{grid-template-columns:minmax(0,1fr)}.lgav{width:64px;margin-bottom:12px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .chips button{font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
@@ -220,11 +227,12 @@ html{scroll-padding-top:72px}
 </style>
 </head>
 <body>
-<header class="band mast"><div class="wrap">
+<header class="band mast"><div class="wrap mhead"><span class="lgav" id="lgBox" hidden><img id="lgAv" alt="" width="96" height="96"></span><div class="mtext">
   <div class="kick" id="kick">Gentleman's Dynasty League</div>
   <div class="updated" id="updated"></div>
   <h1 id="headline">League summary</h1>
   <p class="sub" id="sub"></p>
+  </div>
   <div class="kpis" id="kpis"></div>
 </div></header>
 <nav class="links" aria-label="Sections"><div class="wrap">
@@ -650,8 +658,9 @@ function render(M){
   const {S,teams,byR,done,games,live}=M,T=r=>byR[r];
   const lead=teams[0],pfTop=[...teams].sort((a,b)=>b.pf-a.pf)[0];
   const lucky=[...teams].sort((a,b)=>b.luck-a.luck),best=games.flatMap(g=>[{t:g.a,p:g.pa,w:g.w},{t:g.b,p:g.pb,w:g.w}]).sort((a,b)=>b.p-a.p)[0];
+  {const av=S.league.avatar,img=$("lgAv");if(av&&img&&!img.dataset.set){img.dataset.set=1;img.onload=()=>$("lgBox").hidden=false;img.onerror=()=>$("lgBox").remove();img.alt=S.league.name+" league avatar";img.src="https://sleepercdn.com/avatars/"+encodeURIComponent(av);const f=document.getElementById("fav");if(f)f.href="https://sleepercdn.com/avatars/thumbs/"+encodeURIComponent(av)}}
   $("kick").textContent=`${S.league.name} · ${S.league.season} season`;
-  $("headline").textContent=`${lead.team} leads at ${lead.w}–${lead.l}${M.rem?` with ${M.rem} regular-season week${M.rem>1?"s":""} left`:""}`;
+  $("headline").innerHTML=`${esc(lead.team)} leads at <span style="white-space:nowrap">${lead.w}–${lead.l}</span>${M.rem?` with ${M.rem} regular-season week${M.rem>1?"s":""} left`:""}`;
   $("sub").textContent=`Through Week ${done}${live?` · Week ${live} in progress`:""} · ${teams.filter(t=>t.status==="Clinched").length} teams have clinched a playoff spot · top ${S.league.playoffTeams} make the playoffs`;
   $("kpis").innerHTML=[
     [`${lead.w}–${lead.l}`,"Best record",lead.team],
@@ -1227,7 +1236,7 @@ async function refresh(){
     const wk={};const all=await Promise.all([...Array(last).keys()].map(i=>j(`/league/${LEAGUE_ID}/matchups/${i+1}`)));
     all.forEach((a,i)=>wk[i+1]=a.filter(x=>x.matchup_id!=null).map(x=>[x.roster_id,x.matchup_id,x.points||0]));
     const n=(a,b)=>(a||0)+(b||0)/100;
-    render(model({league:{name:lg.name,season:lg.season,teams:lg.total_rosters,playoffStart:lg.settings.playoff_week_start||15,playoffTeams:lg.settings.playoff_teams||6},
+    render(model({league:{name:lg.name,season:lg.season,avatar:lg.avatar||"",teams:lg.total_rosters,playoffStart:lg.settings.playoff_week_start||15,playoffTeams:lg.settings.playoff_teams||6},
       users:us.map(u=>({id:u.user_id,name:u.display_name,team:(u.metadata&&u.metadata.team_name)||""})),
       rosters:rs.map(r=>({r:r.roster_id,owner:r.owner_id,w:r.settings.wins,l:r.settings.losses,t:r.settings.ties,pf:n(r.settings.fpts,r.settings.fpts_decimal),pa:n(r.settings.fpts_against,r.settings.fpts_against_decimal),pp:n(r.settings.ppts,r.settings.ppts_decimal)})),
       weeks:wk,stateWeek:st.week,asOf:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})+" (live)"}));
