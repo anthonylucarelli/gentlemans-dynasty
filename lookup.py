@@ -48,6 +48,14 @@ def handed_over(o_prev,e,o_next,s_next):
     """same roster, new manager at a season change (e.g. mvirts -> CLBriones)"""
     y1,y2=idx[e][0],idx[s_next][0]
     return y1!=y2 and s_next==e+1 and o_prev!=o_next and rid_of.get((y1,o_prev)) is not None and rid_of.get((y1,o_prev))==rid_of.get((y2,o_next))
+RETIRED={k:v for k,v in json.load(open("retirements.json")).items() if not k.startswith("_")}
+KICKOFF=CFG.get("kickoff",{})
+def _kick(y):
+    import datetime as _d
+    d=_d.date(int(y),9,1)
+    while d.weekday()!=0:d+=_d.timedelta(1)
+    return (d+_d.timedelta(3)).isoformat()
+for _y in range(2020,2040):KICKOFF.setdefault(str(_y),_kick(_y))
 lab_of=lambda i:f"{idx[i][0]} Wk {idx[i][1]}"
 out={}
 for pid,wk in own_by_week.items():
@@ -82,7 +90,10 @@ for pid,wk in own_by_week.items():
         elif tr:r+=["traded",tr[0][3]]
         elif nxt and nxt[3]=="handover":r+=["handover",nxt[0]]
         elif [m for m in moves.get(pid,[]) if m[2]==o and m[1]!="trade" and e-1<=m[0]<=hi]:r+=["released",None]
-        else:r+=["left",None]   # no drop on record: retired or cleared by Sleeper
+        else:
+            ret=RETIRED.get(nm(pid))
+            if ret and ret["date"]<=KICKOFF.get(str(int(idx[e][0])+1),"9999"):r+=["retired",ret["label"]]
+            else:r+=["left",("later retired, "+ret["label"]) if ret else None]   # no drop on record
     # the arrival after a trade comes from the trade that actually delivered him
     for k in range(1,len(rows)):
         r=rows[k]

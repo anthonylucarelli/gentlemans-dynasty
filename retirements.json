@@ -1,0 +1,6 @@
+{
+  "_about": "Players confirmed retired from the NFL (Sleeper's data doesn't mark this). Used only where a player left a league roster with no drop on record. 'date' is when he retired; departures before the next season after that date show as Retired, earlier departures show 'Left the roster' with a note.",
+  "Tom Brady":   {"date": "2023-02-01", "label": "Feb 2023"},
+  "Mark Ingram": {"date": "2023-06-15", "label": "summer 2023"},
+  "Julio Jones": {"date": "2025-04-04", "label": "Apr 2025"}
+}
