@@ -153,6 +153,13 @@ section.ghide{display:none}
 .navsp{flex:1 0 12px}
 .navbtn{flex:none;font:500 14px Oswald,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:4px 12px;min-height:32px;cursor:pointer}
 .navbtn:hover{border-color:var(--gold)}.navbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+table th{cursor:pointer;user-select:none;position:relative}
+table th:hover{color:var(--ink)}
+table th:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+table th[aria-sort]::after{content:"";display:inline-block;margin-left:6px;border:5px solid transparent;vertical-align:middle}
+table th[aria-sort=descending]::after{border-top-color:var(--gold);border-bottom:0;margin-top:2px}
+table th[aria-sort=ascending]::after{border-bottom-color:var(--gold);border-top:0;margin-top:-2px}
+table.sorted tr.cut td{border-bottom:1px solid var(--line)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .chips button{font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
@@ -952,6 +959,43 @@ function renderTrades(name,list){
 }
 
 
+
+// ---------- sortable tables ----------
+{
+  const RND={Quarterfinal:15,Semifinal:16,Final:17,"3rd-place game":17,"5th-place game":16};
+  const key=td=>{
+    if(!td)return null;if(td.dataset.sort!=null)return +td.dataset.sort;
+    let s=td.textContent.replace(/\s+/g," ").trim();if(!s||s==="–"||s==="-")return null;
+    let m=s.match(/^(\d{4}) · (?:Week (\d+)|([A-Za-z0-9-]+(?: game)?))/);
+    if(m)return +m[1]*100+(m[2]?+m[2]:(RND[m[3]]||15));
+    m=s.match(/^(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)(?![\d.])/);
+    if(m){const w=+m[1],l=+m[2];return w+l?w/(w+l)+w/1e4:0}
+    const s2=s.replace(/^(pick|#|re-draft)\s*/i,"");
+    m=s2.match(/^[+−-]?\$?(?:\d[\d,]*(?:\.\d+)?|\.\d+)/);
+    if(m)return parseFloat(m[0].replace(/[,$]/g,"").replace("−","-"));
+    return s.toLowerCase();
+  };
+  const sortTable=(th)=>{
+    const table=th.closest("table"),tb=table.tBodies[0];if(!tb)return;
+    const col=[...th.parentElement.children].indexOf(th);
+    const rows=[...tb.rows].filter(r=>r.cells.length>1);if(rows.length<2)return;
+    const keys=new Map(rows.map(r=>[r,key(r.cells[col])]));
+    const numeric=rows.filter(r=>typeof keys.get(r)==="number").length>=rows.filter(r=>keys.get(r)!=null).length*.6;
+    const label=th.textContent.trim().toLowerCase(),rankish=/^(#|re-draft|best finish|went|actually went|pick|place)$/.test(label)||rows.every(r=>{const s=(r.cells[col]||{}).textContent||"";return /^\s*(\d+(st|nd|rd|th)|#\d+|pick \d+|–)?\s*$/.test(s)});
+    const prev=th.getAttribute("aria-sort"),dir=prev?(prev==="descending"?1:-1):(numeric&&!rankish?-1:1);
+    rows.sort((a,b)=>{let x=keys.get(a),y=keys.get(b);
+      if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;
+      if(numeric){x=typeof x==="number"?x:-Infinity;y=typeof y==="number"?y:-Infinity;return (x-y)*dir}
+      return String(x).localeCompare(String(y))*dir});
+    rows.forEach(r=>tb.appendChild(r));
+    th.parentElement.querySelectorAll("th").forEach(h=>h.removeAttribute("aria-sort"));
+    th.setAttribute("aria-sort",dir===-1?"descending":"ascending");table.classList.add("sorted");
+  };
+  document.addEventListener("click",e=>{const th=e.target.closest("thead th");if(th)sortTable(th)});
+  document.addEventListener("keydown",e=>{const th=e.target.closest&&e.target.closest("thead th");if(th&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sortTable(th)}});
+  const prep=()=>document.querySelectorAll("thead th:not([tabindex])").forEach(th=>{th.tabIndex=0;th.title="Sort by this column"});
+  new MutationObserver(prep).observe(document.body,{childList:true,subtree:true});prep();
+}
 // ---------- collapsible sections ----------
 {
   const panels=[],groups=[];
