@@ -982,14 +982,20 @@ function renderTrades(name,list){
     const keys=new Map(rows.map(r=>[r,key(r.cells[col])]));
     const numeric=rows.filter(r=>typeof keys.get(r)==="number").length>=rows.filter(r=>keys.get(r)!=null).length*.6;
     const label=th.textContent.trim().toLowerCase(),rankish=/^(#|re-draft|best finish|went|actually went|pick|place)$/.test(label)||rows.every(r=>{const s=(r.cells[col]||{}).textContent||"";return /^\s*(\d+(st|nd|rd|th)|#\d+|pick \d+|–)?\s*$/.test(s)});
-    const prev=th.getAttribute("aria-sort"),dir=prev?(prev==="descending"?1:-1):(numeric&&!rankish?-1:1);
+    [...tb.rows].forEach((r,i)=>{if(r.dataset.oi==null)r.dataset.oi=i});
+    const first=numeric&&!rankish?-1:1,prev=th.getAttribute("aria-sort"),cur=prev?(prev==="descending"?-1:1):0;
+    th.parentElement.querySelectorAll("th").forEach(h=>h.removeAttribute("aria-sort"));
+    if(cur&&cur!==first){   // third click: back to the original order
+      [...tb.rows].sort((a,b)=>a.dataset.oi-b.dataset.oi).forEach(r=>tb.appendChild(r));
+      table.classList.remove("sorted");th.title="Sort by this column";return}
+    const dir=cur?-first:first;
     rows.sort((a,b)=>{let x=keys.get(a),y=keys.get(b);
       if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;
       if(numeric){x=typeof x==="number"?x:-Infinity;y=typeof y==="number"?y:-Infinity;return (x-y)*dir}
       return String(x).localeCompare(String(y))*dir});
     rows.forEach(r=>tb.appendChild(r));
-    th.parentElement.querySelectorAll("th").forEach(h=>h.removeAttribute("aria-sort"));
     th.setAttribute("aria-sort",dir===-1?"descending":"ascending");table.classList.add("sorted");
+    th.title=dir===first?"Click to reverse":"Click to restore the original order";
   };
   document.addEventListener("click",e=>{const th=e.target.closest("thead th");if(th)sortTable(th)});
   document.addEventListener("keydown",e=>{const th=e.target.closest&&e.target.closest("thead th");if(th&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sortTable(th)}});
