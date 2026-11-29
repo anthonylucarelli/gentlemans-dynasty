@@ -195,6 +195,11 @@ a.tl:hover{color:var(--gold)}a.tl:focus-visible{outline:2px solid var(--gold);ou
 @keyframes flash{0%,30%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.trade.flash{animation:none;box-shadow:0 0 0 4px var(--gold)}}
 html{scroll-padding-top:72px}
+.pb{display:inline-block;font:700 11px/1 "Source Sans 3",sans-serif;letter-spacing:.02em;padding:3px 5px 2px;border-radius:4px;vertical-align:1px;margin-left:3px;white-space:nowrap;color:var(--mute);background:var(--line)}
+.pb.QB{background:light-dark(#fbe0e6,#4a1524);color:light-dark(#9b1035,#ffa6b9)}
+.pb.RB{background:light-dark(#dcf2ea,#0f3a2d);color:light-dark(#0c6247,#86e0bf)}
+.pb.WR{background:light-dark(#dfe9f7,#132f52);color:light-dark(#1b4c88,#9cc4f2)}
+.pb.TE{background:light-dark(#fcead3,#45290b);color:light-dark(#8f4706,#ffc488)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .chips button{font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
@@ -1128,6 +1133,15 @@ const HGLOSS={
   const fromHash=()=>{const m=location.hash.match(/^#trade-(\d+)$/);if(m){setTimeout(()=>go(m[1],false),60);setTimeout(()=>go(m[1],false),700)}};
   addEventListener("load",()=>{const m=location.hash.match(/^#trade-(\d+)$/);if(m)setTimeout(()=>go(m[1],false),200)});
   addEventListener("hashchange",fromHash);addEventListener("popstate",fromHash);fromHash();
+}
+
+// ---------- position badges: any lone position label next to a player becomes a colored tag ----------
+{
+  const POS=/^(QB|RB|WR|TE|K|DEF|DB|DL|LB)$/;
+  const fix=root=>{if(root.nodeType!==1)return;(root.matches("small")?[root]:[]).concat([...root.querySelectorAll("small")]).forEach(s=>{
+    if(s.classList.contains("pb"))return;const v=s.textContent.trim();if(!POS.test(v)||s.children.length)return;
+    s.className="pb "+v;s.removeAttribute("style");s.title={QB:"Quarterback",RB:"Running back",WR:"Wide receiver",TE:"Tight end"}[v]||v})};
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(fix))).observe(document.body,{childList:true,subtree:true});fix(document.body);
 }
 // ---------- sortable tables ----------
 {
