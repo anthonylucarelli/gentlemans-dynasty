@@ -160,6 +160,34 @@ table th[aria-sort]::after{content:"";display:inline-block;margin-left:6px;borde
 table th[aria-sort=descending]::after{border-top-color:var(--gold);border-bottom:0;margin-top:2px}
 table th[aria-sort=ascending]::after{border-bottom-color:var(--gold);border-top:0;margin-top:-2px}
 table.sorted tr.cut td{border-bottom:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.search{position:relative;max-width:560px}
+.search input{width:100%;font:17px "Source Sans 3",sans-serif;min-height:50px;padding:10px 16px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--gold)}
+.search ul{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:360px;overflow:auto}
+.search li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:6px;cursor:pointer;min-height:44px;align-items:center}
+.search li small{color:var(--mute);white-space:nowrap}
+.search li[aria-selected=true],.search li:hover{background:light-dark(#e1ebf5,#13304a)}
+.pcard{margin-top:18px}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline;margin-bottom:14px}
+.phead h3{font:600 clamp(28px,3.4vw,40px)/1.05 Oswald,sans-serif;margin:0}
+.phead p{margin:0;color:var(--mute)}
+.journey{list-style:none;margin:0;padding:0 0 0 22px;position:relative}
+.journey::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.journey li{position:relative;padding:10px 0 14px}
+.journey li::before{content:"";position:absolute;left:-21px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--turf2)}
+.journey li.now::before{background:var(--gold);border-color:var(--gold)}
+.journey .who{font:600 20px/1.2 Oswald,sans-serif}
+.journey .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;color:var(--mute);margin-top:4px}
+.journey .meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:light-dark(#e1ebf5,#13304a);color:var(--ink);white-space:nowrap}
+.badge.red{background:light-dark(#f8e3e6,#3a1520)}
+.info{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:5px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--mute);font:italic 700 11px/1 Georgia,serif;cursor:help;vertical-align:middle;opacity:.8;position:relative}
+.info::before{content:"i"}
+.info::after{content:"";position:absolute;inset:-13px}
+.info:hover,.info:focus-visible{opacity:1;color:var(--gold);outline:none}
+h2 .info{width:20px;height:20px;font-size:12px}
+.era .info{color:#f5f7fa}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .chips button{font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
@@ -188,7 +216,7 @@ table.sorted tr.cut td{border-bottom:1px solid var(--line)}
   <div class="kpis" id="kpis"></div>
 </div></header>
 <nav class="links" aria-label="Sections"><div class="wrap">
-  <a href="#this-season">This season</a><a href="#season-standings">Standings</a><a href="#power">Power rankings</a><a href="#dynasty">Dynasty window</a><a href="#all-time">All-time</a><a href="#champions">Champions</a><a href="#managers">Managers</a><a href="#finishes">Finishes</a><a href="#head-to-head">Head-to-head</a><a href="#records">Record book</a><a href="#playoffs">Playoffs</a><a href="#toilet">Toilet bowl</a><a href="#players">Players</a><a href="#bench">Bench regret</a><a href="#trades">Trades</a><a href="#trade-log">Every trade</a><a href="#drafts">Drafts</a><a href="#waivers">Waivers</a><span class="navsp"></span><button type="button" class="navbtn" id="foldAll">Collapse all</button><button type="button" class="navbtn" id="openAll">Expand all</button>
+  <a href="#this-season">This season</a><a href="#season-standings">Standings</a><a href="#power">Power rankings</a><a href="#dynasty">Dynasty window</a><a href="#all-time">All-time</a><a href="#champions">Champions</a><a href="#managers">Managers</a><a href="#finishes">Finishes</a><a href="#head-to-head">Head-to-head</a><a href="#records">Record book</a><a href="#playoffs">Playoffs</a><a href="#toilet">Toilet bowl</a><a href="#lookup">Player lookup</a><a href="#players">Players</a><a href="#bench">Bench regret</a><a href="#trades">Trades</a><a href="#trade-log">Every trade</a><a href="#drafts">Drafts</a><a href="#waivers">Waivers</a><span class="navsp"></span><button type="button" class="navbtn" id="foldAll">Collapse all</button><button type="button" class="navbtn" id="openAll">Expand all</button>
 </div></nav>
 
 <section class="band" id="this-season"><div class="wrap">
@@ -306,7 +334,19 @@ table.sorted tr.cut td{border-bottom:1px solid var(--line)}
   <p id="plSub"></p>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" id="lookup"><div class="wrap">
+  <h2>Player lookup</h2>
+  <p class="lede">Search any player who has been on a roster in this league since 2022: every team that had him, how he got there and how he left, and what he scored for each.</p>
+  <div class="search">
+    <label for="plq" class="sr">Player name</label>
+    <input id="plq" type="search" placeholder="Start typing a player's name…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="plList" aria-autocomplete="list">
+    <ul id="plList" role="listbox" hidden></ul>
+  </div>
+  <div class="chips" id="plQuick" style="margin-top:12px"></div>
+  <div id="plCard"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
   <div class="awards" id="plKpi"></div>
 </div></section>
 
@@ -708,6 +748,7 @@ function renderHist(M){
   try{renderPlayers(name,list)}catch(e){console.error(e)}
   try{renderTrades(name,list)}catch(e){console.error(e)}
   try{renderExtras(name,list)}catch(e){console.error(e)}
+  try{renderLookup(name)}catch(e){console.error(e)}
   const cy=String(M.S.league.season),done=seasons.filter(s=>s.done),champs=new Set(done.map(s=>Object.keys(per[s.y].place).find(k=>per[s.y].place[k]===1)));
   $("eraTitle").textContent=`All-time · ${seasons[0].y}–${seasons[seasons.length-1].y}`;
   $("eraSub").textContent=`${done.length} completed seasons${inc&&!done.find(s=>s.y===cy)?` plus ${cy} through Week ${M.done}`:""} · ${games.length} games · ${champs.size} different champions. Every number is calculated from Sleeper's weekly scores and playoff brackets.`;
@@ -960,6 +1001,88 @@ function renderTrades(name,list){
 
 
 
+
+// ---------- player lookup ----------
+const LK=__LOOKUP__;
+let LKINIT=false;
+function renderLookup(name){
+  if(LKINIT)return;LKINIT=true;
+  const N=id=>id?esc(name(id)):"–",W=LK.weeks,P=LK.players;
+  const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g,"");
+  const slug=s=>norm(s).trim().replace(/\s+/g,"-");
+  const list=Object.entries(P).map(([pid,v])=>({pid,n:v[0],pos:v[1],nfl:v[2],tot:v[6],cur:v[4][v[4].length-1][9]==="current"?v[4][v[4].length-1][0]:null,k:norm(v[0])})).sort((a,b)=>b.tot-a.tot);
+  const q=$("plq"),ul=$("plList");let hits=[],sel=-1;
+  const close=()=>{ul.hidden=true;q.setAttribute("aria-expanded","false");sel=-1};
+  const paint=()=>{ul.innerHTML=hits.map((h,i)=>`<li role="option" id="plo${i}" aria-selected="${i===sel}" data-i="${i}"><span><b>${esc(h.n)}</b> <small>${esc(h.pos)} · ${esc(h.nfl)}</small></span><small>${h.cur?N(h.cur):"not rostered"}</small></li>`).join("")||`<li style="cursor:default"><small>No player by that name has been on a roster here.</small></li>`;
+    ul.hidden=false;q.setAttribute("aria-expanded","true");q.setAttribute("aria-activedescendant",sel>=0?"plo"+sel:"")};
+  q.addEventListener("input",()=>{const s=norm(q.value).trim();if(s.length<2){close();return}
+    hits=list.filter(h=>h.k.includes(s)).sort((a,b)=>(b.k.startsWith(s)||b.k.split(" ").some(w=>w.startsWith(s)))-(a.k.startsWith(s)||a.k.split(" ").some(w=>w.startsWith(s)))||b.tot-a.tot).slice(0,8);sel=hits.length?0:-1;paint()});
+  q.addEventListener("keydown",e=>{if(ul.hidden)return;if(e.key==="ArrowDown"){sel=Math.min(hits.length-1,sel+1);paint();e.preventDefault()}else if(e.key==="ArrowUp"){sel=Math.max(0,sel-1);paint();e.preventDefault()}else if(e.key==="Enter"&&sel>=0){pick(hits[sel]);e.preventDefault()}else if(e.key==="Escape")close()});
+  ul.addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();pick(hits[+li.dataset.i])}});
+  q.addEventListener("blur",()=>setTimeout(close,120));
+  const pick=h=>{close();q.value=h.n;show(h.pid);try{history.replaceState(null,"","#p-"+slug(h.n))}catch(e){}};
+  $("plQuick").innerHTML=`<span style="color:var(--mute);font-size:14px;align-self:center">Try:</span>`+[...list.slice(0,5),list.find(h=>h.n==="Alvin Kamara"),list.find(h=>h.n==="Puka Nacua")].filter(Boolean).map(h=>`<button type="button" data-p="${h.pid}">${esc(h.n)}</button>`).join("");
+  $("plQuick").onclick=e=>{const b=e.target.closest("button");if(b)pick(list.find(h=>h.pid===b.dataset.p))};
+  const acq=r=>{const k=r[3],x=r[4];if(k==="trade")return`<span class="badge">Trade ${esc(x)}${r[5]?` from ${N(r[5])}`:""}</span>`;if(k==="waiver")return`<span class="badge">Waiver claim ${esc(x)}</span>`;if(k==="free agent")return`<span class="badge">Free agent pickup</span>`;if(k==="rookie draft")return`<span class="badge">Rookie draft ${esc(x)}</span>`;if(k==="startup draft")return`<span class="badge">Startup draft, ${esc(x)}</span>`;return k?`<span class="badge">${esc(k)}</span>`:""};
+  function show(pid){const v=P[pid];if(!v)return;const[n,pos,nfl,age,rows,best,tot,trs]=v,cur=rows[rows.length-1][9]==="current"?rows[rows.length-1][0]:null,mgrs=new Set(rows.map(r=>r[0])).size,starts=rows.reduce((a,r)=>a+r[6],0),wks=rows.reduce((a,r)=>a+r[8],0);
+    const b=best[0];
+    $("plCard").innerHTML=`<div class="card pcard"><div class="phead"><h3>${esc(n)}</h3><p>${esc(pos)} · ${esc(nfl)}${age?` · age ${age}`:""} · ${cur?`on <b style="color:var(--ink)">${N(cur)}</b> now`:"not on a roster now"}</p></div>
+      <div class="awards" style="margin-bottom:18px">${[["Starter points here",f1(tot),`for ${mgrs} manager${mgrs>1?"s":""}`],["Starts",starts,`${wks} weeks on a roster`],["Best game",b?f2(b[0]):"–",b?`${b[1]} · ${b[3]||"Week "+b[2]} for ${name(b[4])}`:"never started"],["Teams",rows.length===mgrs?mgrs:`${mgrs} (${rows.length} stints)`,trs.length?`traded ${trs.length} time${trs.length>1?"s":""}`:"never traded"]].map(([h,x,p])=>`<div class="card aw"><h3>${esc(h)}</h3><b>${esc(String(x))}</b><p>${esc(p)}</p></div>`).join("")}</div>
+      <div class="two"><div><h3 style="font-size:22px;margin-bottom:8px">His journey</h3><ol class="journey">${rows.map(r=>`<li class="${r[9]==="current"?"now":""}"><div class="who">${N(r[0])}</div><div class="meta">${acq(r)}<span>${esc(W[r[1]])} → ${r[9]==="current"?"now":esc(W[r[2]])}</span></div><div class="meta"><span><b>${f1(r[7])}</b> pts</span><span><b>${r[6]}</b> starts</span><span><b>${r[8]}</b> weeks</span>${r[9]==="traded"?`<span class="badge red">Traded away</span>`:r[9]==="released"?`<span class="badge red">Released</span>`:`<span class="badge" style="background:var(--gold);color:#fff">Current</span>`}</div></li>`).join("")}</ol></div>
+      <div><h3 style="font-size:22px;margin-bottom:8px">Best games</h3><div class="scroll"><table><thead><tr><th>Pts</th><th>When</th><th>For</th><th>Vs</th></tr></thead><tbody>${best.map(g=>`<tr><td>${f2(g[0])}</td><td>${g[1]} · ${esc(g[3]||"Week "+g[2])}</td><td>${N(g[4])}</td><td>${N(g[5])}</td></tr>`).join("")||`<tr><td colspan="4">Never started.</td></tr>`}</tbody></table></div>
+      ${trs.length?`<h3 style="font-size:22px;margin:22px 0 8px">Trades</h3><div class="scroll"><table><thead><tr><th>Trade</th><th>From</th><th>To</th><th>Pts after</th></tr></thead><tbody>${trs.map(x=>`<tr><td>#${x[0]} · ${x[1]}</td><td>${N(x[2])}</td><td>${N(x[3])}</td><td>${f1(x[4])}</td></tr>`).join("")}</tbody></table></div>`:""}</div></div></div>`}
+  const fromHash=()=>{const h=location.hash.slice(1);if(!h.startsWith("p-"))return;const m=list.find(x=>"p-"+slug(x.n)===h);if(m){q.value=m.n;show(m.pid);setTimeout(()=>$("lookup").scrollIntoView(),50)}};
+  addEventListener("hashchange",fromHash);fromHash();
+}
+
+// ---------- ⓘ explanations ----------
+const GLOSS={
+  "All-play":"Record if a team played every other team every week. Removes schedule luck.",
+  "All-play %":"Share of all-play games won: every team vs every other team, every week.",
+  "Luck":"Actual wins minus the wins a team's weekly scores 'earned' against the whole league. Plus means a friendly schedule.",
+  "Bench pts":"Points left on the bench: best possible lineup minus the lineup actually started.",
+  "Last 3 avg":"Average points over the last three weeks played.",
+  "Playoff W–L":"Every winners-bracket game, including the 3rd- and 5th-place games.",
+  "Pts/wk":"Average points scored per regular-season week.",
+  "Pts against/wk":"Average points scored by opponents per regular-season week.",
+  "Lineup %":"Points started divided by the best possible lineup from the same roster.",
+  "Losses on lineup":"Losses that the best possible lineup would have won.",
+  "Zeros started":"Starters who scored exactly 0, usually injured, inactive or on bye.",
+  "Perfect lineups":"Weeks where the lineup started was the best possible one.",
+  "Pts left/game":"Average points left on the bench each game.",
+  "Trade record":"A trade is won by the side whose new players scored more starter points for them.",
+  "Net pts":"Starter points received in trades minus starter points sent away.",
+  "Draft index":"Points per pick compared with the class average. 1.00 is average, higher is better.",
+  "For own team":"Starter points the drafted player scored for the manager who picked him.",
+  "Pts by picks":"Starter points the drafted players have scored in this league for any team.",
+  "Core age":"Age of a team's production: player ages weighted by this season's starter points.",
+  "Pts per $1":"Starter points from paid waiver claims for each FAAB dollar spent.",
+  "Bids lost":"Waiver claims that failed because another team won the player.",
+  "vs round avg":"Points above the average pick in the same round of the same class.",
+  "Gap":"Points that swapping the benched player in would have added.",
+  "Best possible":"Points from the best lineup the same roster could have started."
+};
+const HGLOSS={
+  "power":"Weekly power score: 60% all-play win % to date plus 40% scoring over the last three weeks.",
+  "bench":"A benched player who outscored the lowest-scoring starter he could have replaced.",
+  "dynasty":"Starter points this season split by player age. Younger production means a longer window.",
+  "toilet":"In the toilet bowl the loser of each game moves on. Lose the final and you finish last.",
+  "trades":"Trades are scored by the starter points each side's new players scored for it."
+};
+{
+  let pinned=null;
+  const showAt=(el)=>{const r=el.getBoundingClientRect();tip.textContent=el.dataset.tip;tip.style.opacity=1;const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";tip.style.top=(r.bottom+8)+"px"};
+  const mk=(txt,label)=>{const b=document.createElement("button");b.type="button";b.className="info";b.dataset.tip=txt;b.setAttribute("aria-label","What is "+label+"?");
+    b.addEventListener("click",e=>{e.stopPropagation();e.preventDefault();if(pinned===b){pinned=null;tip.style.opacity=0}else{pinned=b;pinY=scrollY;showAt(b)}});
+    b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")e.stopPropagation()});
+    b.addEventListener("focus",()=>showAt(b));b.addEventListener("blur",()=>{if(pinned!==b)tip.style.opacity=0});return b};
+  document.addEventListener("click",e=>{if(pinned&&!e.target.closest(".info")){pinned=null;tip.style.opacity=0}});
+  let pinY=0;addEventListener("scroll",()=>{if(pinned&&Math.abs(scrollY-pinY)>60){pinned=null;tip.style.opacity=0}},{passive:true});
+  const addTh=()=>document.querySelectorAll("thead th:not([data-g])").forEach(th=>{th.dataset.g=1;const k=th.textContent.trim();if(GLOSS[k])th.appendChild(mk(GLOSS[k],k))});
+  new MutationObserver(addTh).observe(document.body,{childList:true,subtree:true});addTh();
+  Object.entries(HGLOSS).forEach(([id,txt])=>{const h=document.querySelector(`#${id} h2`);if(h&&!h.querySelector(".info"))h.appendChild(mk(txt,h.textContent.trim()))});
+  window.__showTipAt=showAt;
+}
 // ---------- sortable tables ----------
 {
   const RND={Quarterfinal:15,Semifinal:16,Final:17,"3rd-place game":17,"5th-place game":16};
@@ -997,7 +1120,7 @@ function renderTrades(name,list){
     th.setAttribute("aria-sort",dir===-1?"descending":"ascending");table.classList.add("sorted");
     th.title=dir===first?"Click to reverse":"Click to restore the original order";
   };
-  document.addEventListener("click",e=>{const th=e.target.closest("thead th");if(th)sortTable(th)});
+  document.addEventListener("click",e=>{if(e.target.closest(".info"))return;const th=e.target.closest("thead th");if(th)sortTable(th)});
   document.addEventListener("keydown",e=>{const th=e.target.closest&&e.target.closest("thead th");if(th&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sortTable(th)}});
   const prep=()=>document.querySelectorAll("thead th:not([tabindex])").forEach(th=>{th.tabIndex=0;th.title="Sort by this column"});
   new MutationObserver(prep).observe(document.body,{childList:true,subtree:true});prep();
