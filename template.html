@@ -214,6 +214,16 @@ a.plink{color:inherit;text-decoration:none;cursor:pointer;border-radius:3px}
 a.plink:hover{color:var(--gold)}
 .bc a.plink:hover,.era a.plink:hover{color:inherit;opacity:.75}
 a.plink:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a.flashlink{animation:flashlink 1.6s ease-out}@keyframes flashlink{0%,40%{background:color-mix(in oklab,var(--gold) 25%,transparent)}100%{background:transparent}}
+#backBtn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:2px;background:#03202f;color:#fff;border:2px solid #a71930;border-radius:99px;box-shadow:0 10px 28px rgba(0,0,0,.35);font:600 15px "Source Sans 3",sans-serif;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+#backBtn.show{opacity:1;transform:none;pointer-events:auto}
+#backBtn button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+#backBtn .go{padding:0 8px 0 18px;display:flex;align-items:center;gap:8px}
+#backBtn .go::before{content:"↩";font-size:18px;line-height:1}
+#backBtn .x{padding:0 14px 0 8px;opacity:.7;font-size:18px}
+#backBtn .x:hover{opacity:1}
+#backBtn button:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:99px}
+@media(prefers-reduced-motion:reduce){#backBtn{transition:none}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .chips button{font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
@@ -620,6 +630,7 @@ a.plink:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <p>Site rebuilds automatically every Tuesday morning. <a href="https://github.com/anthonylucarelli/gentlemans-dynasty/blob/main/logs/RUN_LOG.md" style="color:inherit">See the update log</a>.</p>
 </div></footer>
 <div id="tip" role="tooltip"></div>
+<div id="backBtn" role="region" aria-label="Return"><button type="button" class="go" id="backGo">Back to where you were</button><button type="button" class="x" id="backX" aria-label="Dismiss">×</button></div>
 
 <script>
 {
@@ -1118,6 +1129,24 @@ const HGLOSS={
   window.__showTipAt=showAt;
 }
 
+
+// ---------- floating "Back to where you were" after jumping via a trade or player link ----------
+{
+  const box=$("backBtn"),stack=[];
+  const show=()=>{box.classList.toggle("show",stack.length>0);$("backGo").textContent=stack.length>1?`Back (${stack.length})`:"Back to where you were"};
+  window.__saveSpot=el=>{const r=el.getBoundingClientRect();stack.push({el,off:r.top,y:scrollY,hash:location.hash});if(stack.length>10)stack.shift();show()};
+  $("backGo").addEventListener("click",()=>{const s=stack.pop();if(!s){show();return}
+    let y=s.y;if(s.el&&s.el.isConnected){const r=s.el.getBoundingClientRect();if(r.height||r.width)y=scrollY+r.top-s.off}
+    const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try{history.replaceState(null,"",s.hash||location.pathname+location.search)}catch(e){}
+    scrollTo({top:Math.max(0,y),behavior:rm?"auto":"smooth"});
+    if(s.el&&s.el.isConnected){s.el.classList.remove("flashlink");void s.el.offsetWidth;s.el.classList.add("flashlink")}
+    show()});
+  $("backX").addEventListener("click",()=>{stack.length=0;show()});
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&stack.length&&!document.activeElement.closest("#plq")){stack.length=0;show()}});
+  // remember the spot before any trade or player link jumps (runs before those handlers)
+  document.addEventListener("click",e=>{const a=e.target.closest("a.tl,a.plink");if(a&&window.__saveSpot)window.__saveSpot(a)},true);
+}
 // ---------- links from any "trade #N" mention to that trade in the log ----------
 {
   const RX=/([Tt]rade )#(\d+)/g;
@@ -1132,7 +1161,8 @@ const HGLOSS={
     const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
     nodes.forEach(n=>wrapText(n,RX,m=>link(m[2],m[1]+"#"+m[2])));
     // table columns headed "Trade" hold bare "#N · year" values
-    root.querySelectorAll("table").forEach(tb=>{const hs=[...(tb.tHead?tb.tHead.rows[0].cells:[])];const c=hs.findIndex(h=>h.textContent.trim()==="Trade");if(c<0)return;
+    const tabs=new Set(root.querySelectorAll("table"));const ct=root.closest&&root.closest("table");if(ct)tabs.add(ct);
+    tabs.forEach(tb=>{if(!tb.tHead||!tb.tBodies[0])return;const hs=[...(tb.tHead?tb.tHead.rows[0].cells:[])];const c=hs.findIndex(h=>h.textContent.trim()==="Trade");if(c<0)return;
       [...tb.tBodies[0].rows].forEach(r=>{const td=r.cells[c];if(!td||td.querySelector("a.tl"))return;const tn=[...td.childNodes].find(x=>x.nodeType===3&&/^#\d+/.test(x.nodeValue));if(tn)wrapText(tn,/^#(\d+)/g,m=>link(m[1],"#"+m[1]))})});
   };
   let pending=new Set(),timer=0;
