@@ -142,6 +142,17 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
 .fold>summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
 .fold[open]>summary::before{transform:rotate(45deg)}
 .fold>summary:hover{border-color:var(--gold)}.fold>summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.foldh{cursor:pointer;display:flex;align-items:center;gap:12px;border-radius:6px;user-select:none}
+.foldh::after{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin-top:-6px;opacity:.55;transition:transform .15s}
+.foldh:hover::after{opacity:1}.foldh:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.collapsed>.foldh::after,.era.gclosed .foldh::after{transform:rotate(-45deg);margin-top:0}
+.collapsed>.foldh{margin-bottom:0}
+.collapsed>*:not(.foldh){display:none!important}
+section.ghide{display:none}
+.era.gclosed p,.era.gclosed .toggle{display:none}
+.navsp{flex:1 0 12px}
+.navbtn{flex:none;font:500 14px Oswald,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:4px 12px;min-height:32px;cursor:pointer}
+.navbtn:hover{border-color:var(--gold)}.navbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .chips button{font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
@@ -170,7 +181,7 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
   <div class="kpis" id="kpis"></div>
 </div></header>
 <nav class="links" aria-label="Sections"><div class="wrap">
-  <a href="#this-season">This season</a><a href="#season-standings">Standings</a><a href="#power">Power rankings</a><a href="#dynasty">Dynasty window</a><a href="#all-time">All-time</a><a href="#champions">Champions</a><a href="#managers">Managers</a><a href="#finishes">Finishes</a><a href="#head-to-head">Head-to-head</a><a href="#records">Record book</a><a href="#playoffs">Playoffs</a><a href="#toilet">Toilet bowl</a><a href="#players">Players</a><a href="#bench">Bench regret</a><a href="#trades">Trades</a><a href="#trade-log">Every trade</a><a href="#drafts">Drafts</a><a href="#waivers">Waivers</a>
+  <a href="#this-season">This season</a><a href="#season-standings">Standings</a><a href="#power">Power rankings</a><a href="#dynasty">Dynasty window</a><a href="#all-time">All-time</a><a href="#champions">Champions</a><a href="#managers">Managers</a><a href="#finishes">Finishes</a><a href="#head-to-head">Head-to-head</a><a href="#records">Record book</a><a href="#playoffs">Playoffs</a><a href="#toilet">Toilet bowl</a><a href="#players">Players</a><a href="#bench">Bench regret</a><a href="#trades">Trades</a><a href="#trade-log">Every trade</a><a href="#drafts">Drafts</a><a href="#waivers">Waivers</a><span class="navsp"></span><button type="button" class="navbtn" id="foldAll">Collapse all</button><button type="button" class="navbtn" id="openAll">Expand all</button>
 </div></nav>
 
 <section class="band" id="this-season"><div class="wrap">
@@ -940,6 +951,32 @@ function renderTrades(name,list){
   drawLog();
 }
 
+
+// ---------- collapsible sections ----------
+{
+  const panels=[],groups=[];
+  const sections=[...document.querySelectorAll("body > section.band")];
+  sections.forEach(sec=>{
+    if(sec.classList.contains("era")){
+      const h=sec.querySelector("h2"),members=[];let n=sec.nextElementSibling;
+      while(n&&n.tagName==="SECTION"&&!n.classList.contains("era")){members.push(n);n=n.nextElementSibling}
+      h.classList.add("foldh");groups.push({sec,h,members});return}
+    sec.querySelectorAll("h2").forEach(h=>{const p=h.parentElement;if(p.querySelector(":scope > h2")!==h)return;h.classList.add("foldh");panels.push({p,h})});
+  });
+  const setPanel=(x,open)=>{x.p.classList.toggle("collapsed",!open);x.h.setAttribute("aria-expanded",open)};
+  const setGroup=(g,open)=>{g.sec.classList.toggle("gclosed",!open);g.members.forEach(m=>m.classList.toggle("ghide",!open));g.h.setAttribute("aria-expanded",open)};
+  const wire=(h,fn)=>{h.setAttribute("role","button");h.tabIndex=0;h.setAttribute("aria-expanded","true");h.addEventListener("click",fn);h.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}})};
+  panels.forEach(x=>wire(x.h,()=>setPanel(x,x.p.classList.contains("collapsed"))));
+  groups.forEach(g=>wire(g.h,()=>setGroup(g,g.sec.classList.contains("gclosed"))));
+  $("foldAll").onclick=()=>{panels.forEach(x=>setPanel(x,false));groups.forEach(g=>setGroup(g,false))};
+  $("openAll").onclick=()=>{panels.forEach(x=>setPanel(x,true));groups.forEach(g=>setGroup(g,true))};
+  // a menu link or #hash always reveals its target
+  const reveal=id=>{const el=document.getElementById(id);if(!el)return;
+    groups.forEach(g=>{if(g.sec===el||g.members.some(m=>m===el||m.contains(el)))setGroup(g,true)});
+    panels.forEach(x=>{if(x.p.contains(el)||el.contains(x.p))setPanel(x,true)});};
+  document.querySelectorAll('nav.links a[href^="#"]').forEach(a=>a.addEventListener("click",()=>reveal(a.getAttribute("href").slice(1))));
+  addEventListener("hashchange",()=>reveal(location.hash.slice(1)));if(location.hash)reveal(location.hash.slice(1));
+}
 // tooltip
 const tip=$("tip");
 document.addEventListener("pointerover",e=>{const el=e.target.closest("[data-tip]");if(!el){tip.style.opacity=0;return}tip.textContent=el.dataset.tip;tip.style.opacity=1});
