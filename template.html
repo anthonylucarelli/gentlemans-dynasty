@@ -1015,7 +1015,8 @@ function renderLookup(name){
   const close=()=>{ul.hidden=true;q.setAttribute("aria-expanded","false");sel=-1};
   const paint=()=>{ul.innerHTML=hits.map((h,i)=>`<li role="option" id="plo${i}" aria-selected="${i===sel}" data-i="${i}"><span><b>${esc(h.n)}</b> <small>${esc(h.pos)} · ${esc(h.nfl)}</small></span><small>${h.cur?N(h.cur):"not rostered"}</small></li>`).join("")||`<li style="cursor:default"><small>No player by that name has been on a roster here.</small></li>`;
     ul.hidden=false;q.setAttribute("aria-expanded","true");q.setAttribute("aria-activedescendant",sel>=0?"plo"+sel:"")};
-  q.addEventListener("input",()=>{const s=norm(q.value).trim();if(s.length<2){close();return}
+  const clearCard=()=>{$("plCard").innerHTML="";if(location.hash.startsWith("#p-")){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}};
+  q.addEventListener("input",()=>{const s=norm(q.value).trim();if(!s)clearCard();if(s.length<2){close();return}
     hits=list.filter(h=>h.k.includes(s)).sort((a,b)=>(b.k.startsWith(s)||b.k.split(" ").some(w=>w.startsWith(s)))-(a.k.startsWith(s)||a.k.split(" ").some(w=>w.startsWith(s)))||b.tot-a.tot).slice(0,8);sel=hits.length?0:-1;paint()});
   q.addEventListener("keydown",e=>{if(ul.hidden)return;if(e.key==="ArrowDown"){sel=Math.min(hits.length-1,sel+1);paint();e.preventDefault()}else if(e.key==="ArrowUp"){sel=Math.max(0,sel-1);paint();e.preventDefault()}else if(e.key==="Enter"&&sel>=0){pick(hits[sel]);e.preventDefault()}else if(e.key==="Escape")close()});
   ul.addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();pick(hits[+li.dataset.i])}});
