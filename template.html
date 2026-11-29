@@ -134,6 +134,8 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
 .filters label{display:flex;gap:8px;align-items:center;font-weight:600}
 .filters select{font:16px "Source Sans 3",sans-serif;min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .filters select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.updated{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;background:rgba(255,255,255,.12);border-radius:99px;padding:5px 12px;margin:0 0 14px}
+.updated i{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){table{font-size:13px}.brow{grid-template-columns:minmax(0,110px) minmax(0,1fr) 44px}.lrow,.axis{grid-template-columns:minmax(0,96px) minmax(0,1fr) 44px}.grid{grid-template-columns:minmax(0,110px) repeat(var(--n),minmax(40px,1fr));min-width:calc(110px + var(--n)*42px)}}
 @media(prefers-reduced-motion:no-preference){.cell{transition:transform .15s}.cell:hover{transform:scale(1.08)}}
@@ -142,6 +144,7 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
 <body>
 <header class="band mast"><div class="wrap">
   <div class="kick" id="kick">Gentleman's Dynasty League</div>
+  <div class="updated" id="updated"></div>
   <h1 id="headline">League summary</h1>
   <p class="sub" id="sub"></p>
   <div class="kpis" id="kpis"></div>
@@ -400,6 +403,7 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
   <p id="src"></p>
   <p>Power and luck numbers are calculated here from Sleeper's weekly scores. Playoff "Clinched" and "Eliminated" use wins only and assume nothing about tiebreakers, so they're conservative.</p>
   <p id="plFoot"></p>
+  <p>Site rebuilds automatically every Tuesday morning. <a href="https://github.com/anthonylucarelli/gentlemans-dynasty/blob/main/logs/RUN_LOG.md" style="color:inherit">See the update log</a>.</p>
 </div></footer>
 <div id="tip" role="tooltip"></div>
 
@@ -407,6 +411,8 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
 {
 const SNAP=__SNAPSHOT__;
 const LEAGUE_ID="1326985781285257216";
+const BUILT=__BUILT__;
+function showUpdated(live){document.getElementById("updated").innerHTML=`<i></i><span>Last updated ${esc(BUILT)}</span>${live?`<span style="opacity:.8">· live scores ${esc(live)}</span>`:""}`}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const f1=n=>n.toFixed(1),f2=n=>n.toFixed(2);
 const $=id=>document.getElementById(id);
@@ -717,6 +723,7 @@ document.addEventListener("pointerover",e=>{const el=e.target.closest("[data-tip
 document.addEventListener("pointermove",e=>{const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+12)+"px";tip.style.top=(e.clientY+14)+"px"});
 
 render(model(SNAP));
+showUpdated();
 
 // live refresh: works when hosted on your own site; inside Claude the page keeps the snapshot above
 async function refresh(){
@@ -731,6 +738,7 @@ async function refresh(){
       users:us.map(u=>({id:u.user_id,name:u.display_name,team:(u.metadata&&u.metadata.team_name)||""})),
       rosters:rs.map(r=>({r:r.roster_id,owner:r.owner_id,w:r.settings.wins,l:r.settings.losses,t:r.settings.ties,pf:n(r.settings.fpts,r.settings.fpts_decimal),pa:n(r.settings.fpts_against,r.settings.fpts_against_decimal),pp:n(r.settings.ppts,r.settings.ppts_decimal)})),
       weeks:wk,stateWeek:st.week,asOf:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})+" (live)"}));
+    showUpdated(new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}));
   }catch(e){/* offline or blocked: snapshot stays */}
 }
 refresh();

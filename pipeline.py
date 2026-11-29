@@ -9,6 +9,10 @@ leagues={};lid=CURRENT
 while lid and lid!="0":
     lg=j(f"/league/{lid}");leagues[lg["season"]]=dict(id=lid,status=lg["status"]);lid=lg.get("previous_league_id")
 YRS=sorted(leagues);cur=YRS[-1];state=j("/state/nfl")
+def now_ct():
+    try:
+        from zoneinfo import ZoneInfo;return datetime.datetime.now(ZoneInfo("America/Chicago"))
+    except Exception:return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-6),"CT"))
 def kickoff(y):
     d=datetime.date(int(y),9,1)
     while d.weekday()!=0:d+=datetime.timedelta(1)
@@ -39,7 +43,7 @@ ros=json.load(open(f"raw/{cur}/rosters.json"));done=max(r["settings"]["wins"]+r[
 curdone=leagues[cur]["status"]=="complete"
 past=[y for y in YRS if leagues[y]["status"]=="complete"]
 cfg=dict(years=YRS,cur=cur,curComplete=curdone,done=done,past=past,kickoff={y:kickoff(y) for y in YRS},stateWeek=int(state["week"]),
-         asOf=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-6))).strftime("%a %b %-d, %Y, %-I:%M %p CT"))
+         asOf=now_ct().strftime("%a %b %-d, %Y, %-I:%M %p ")+now_ct().strftime("%Z").replace("CST","CT").replace("CDT","CT"))
 json.dump(cfg,open("cfg.json","w"))
 # 4. current-season snapshot (team section) and team history
 lg=json.load(open(f"raw/{cur}/league.json"));us=json.load(open(f"raw/{cur}/users.json"))
@@ -70,4 +74,5 @@ for y in past:
 json.dump(H,open("data/history.json","w"),separators=(",",":"))
 # 5. player and trade stats, then the page
 for s in ["pstats.py","trades.py","trade_stats.py","build.py"]:subprocess.run([sys.executable,s],check=True,stdout=subprocess.DEVNULL)
+open("build_summary.txt","w").write(f"{cur} through Week {done}" if not curdone else f"{cur} season complete")
 print(f"Built index.html · seasons {YRS[0]}–{cur} · current season through Week {done} · as of {cfg['asOf']}")
