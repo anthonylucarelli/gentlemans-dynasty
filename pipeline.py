@@ -73,6 +73,6 @@ for y in past:
     H["seasons"].append(dict(y=y,st=st,weeks=wk,po=po))
 json.dump(H,open("data/history.json","w"),separators=(",",":"))
 # 5. player and trade stats, then the page
-for s in ["pstats.py","trades.py","trade_stats.py","build.py"]:subprocess.run([sys.executable,s],check=True,stdout=subprocess.DEVNULL)
+for s in ["pstats.py","trades.py","trade_stats.py","extras.py","build.py"]:subprocess.run([sys.executable,s],check=True,stdout=subprocess.DEVNULL)
 open("build_summary.txt","w").write(f"{cur} through Week {done}" if not curdone else f"{cur} season complete")
 print(f"Built index.html · seasons {YRS[0]}–{cur} · current season through Week {done} · as of {cfg['asOf']}")
