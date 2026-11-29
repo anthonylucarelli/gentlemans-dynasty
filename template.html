@@ -224,6 +224,21 @@ a.flashlink{animation:flashlink 1.6s ease-out}@keyframes flashlink{0%,40%{backgr
 #backBtn .x:hover{opacity:1}
 #backBtn button:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:99px}
 @media(prefers-reduced-motion:reduce){#backBtn{transition:none}}
+.pboard{display:grid;grid-template-columns:minmax(0,170px) repeat(var(--r),minmax(110px,1fr));gap:3px;min-width:calc(170px + var(--r)*114px)}
+.pboard .h{font:600 13px Oswald,sans-serif;color:var(--mute);text-align:center;padding:4px 0}
+.pboard .tn{font-weight:600;padding:9px 8px 9px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.pboard{grid-template-columns:minmax(0,104px) repeat(var(--r),minmax(84px,1fr));min-width:calc(104px + var(--r)*86px)}.pboard .tn{font-size:13px;white-space:normal;line-height:1.2}.pc{font-size:12.5px;padding:6px}}
+.pc{border-radius:5px;padding:8px;font-size:13.5px;line-height:1.25;min-height:44px;display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.pc.moved{background:light-dark(#f8e3e6,#3a1520);border-color:transparent;color:var(--ink)}
+.pc b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc small{font-size:12px;opacity:.8}
+a.pkl{color:inherit;text-decoration:none}a.pkl:hover b,a.pkl:hover{color:var(--gold)}a.pkl:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+.jr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:14px}
+.jr .ar{color:var(--mute);font-size:12px;white-space:nowrap}
+#pkMost .row p a.plink,#pkMost .row p .pn{color:var(--ink);font-weight:600}
+.bc .via{display:block;font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+tr.flashrow td{animation:flashrow 2.4s ease-out}@keyframes flashrow{0%,30%{background:color-mix(in oklab,var(--gold) 22%,transparent)}100%{background:transparent}}
+#pkLog td{white-space:normal}#pkLog td:first-child{white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .chips button{font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
@@ -253,7 +268,7 @@ a.flashlink{animation:flashlink 1.6s ease-out}@keyframes flashlink{0%,40%{backgr
   <div class="kpis" id="kpis"></div>
 </div></header>
 <nav class="links" aria-label="Sections"><div class="wrap">
-  <a href="#this-season">This season</a><a href="#season-standings">Standings</a><a href="#power">Power rankings</a><a href="#dynasty">Dynasty window</a><a href="#all-time">All-time</a><a href="#champions">Champions</a><a href="#managers">Managers</a><a href="#finishes">Finishes</a><a href="#head-to-head">Head-to-head</a><a href="#records">Record book</a><a href="#playoffs">Playoffs</a><a href="#toilet">Toilet bowl</a><a href="#lookup">Player lookup</a><a href="#players">Players</a><a href="#bench">Bench regret</a><a href="#trades">Trades</a><a href="#trade-log">Every trade</a><a href="#drafts">Drafts</a><a href="#waivers">Waivers</a><span class="navsp"></span><button type="button" class="navbtn" id="foldAll">Collapse all</button><button type="button" class="navbtn" id="openAll">Expand all</button>
+  <a href="#this-season">This season</a><a href="#season-standings">Standings</a><a href="#power">Power rankings</a><a href="#dynasty">Dynasty window</a><a href="#all-time">All-time</a><a href="#champions">Champions</a><a href="#managers">Managers</a><a href="#finishes">Finishes</a><a href="#head-to-head">Head-to-head</a><a href="#records">Record book</a><a href="#playoffs">Playoffs</a><a href="#toilet">Toilet bowl</a><a href="#lookup">Player lookup</a><a href="#players">Players</a><a href="#bench">Bench regret</a><a href="#trades">Trades</a><a href="#trade-log">Every trade</a><a href="#drafts">Drafts</a><a href="#picks">Pick tracker</a><a href="#waivers">Waivers</a><span class="navsp"></span><button type="button" class="navbtn" id="foldAll">Collapse all</button><button type="button" class="navbtn" id="openAll">Expand all</button>
 </div></nav>
 
 <section class="band" id="this-season"><div class="wrap">
@@ -589,6 +604,54 @@ a.flashlink{animation:flashlink 1.6s ease-out}@keyframes flashlink{0%,40%{backgr
   </div>
 </div></section>
 
+<section class="band era" id="picks"><div class="wrap">
+  <h2>Draft pick tracker</h2>
+  <p id="pkSub"></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="awards" id="pkKpi"></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="future-picks"><div class="wrap">
+  <h2>Who owns the future</h2>
+  <p class="lede">Every team's upcoming picks and who holds them right now, from Sleeper's pick records. Red cells are picks that changed hands; tap one to see how it got there.</p>
+  <div class="filters"><label>Season <select id="pkSeason"></select></label></div>
+  <div class="scroll"><div class="pboard" id="pkBoard"></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Draft capital</h2>
+  <p class="lede">How many future picks each manager holds, by round. Teams with more than their own four in a season are stockpiling; fewer means they've traded the future away.</p>
+  <div class="card scroll"><table id="pkCap"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Most-traded picks</h2>
+    <p class="lede">Picks that changed hands the most before they were used.</p>
+    <div class="card"><div class="chain" id="pkMost"></div></div>
+  </div>
+  <div>
+    <h2>Pick traders</h2>
+    <p class="lede">Picks bought and sold, the best pick each manager traded for, and the best player a pick they traded away became.</p>
+    <div class="card scroll"><table class="rec" id="pkMgr"></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="pick-log"><div class="wrap">
+  <h2>Every traded pick</h2>
+  <details class="fold" id="pkBox">
+  <summary><span id="pkSum">Show every traded pick</span></summary>
+  <div class="filters">
+    <label>Manager <select id="pkMgrF"></select></label>
+    <label>Draft year <select id="pkYrF"></select></label>
+    <span id="pkCount" style="color:var(--mute)"></span>
+  </div>
+  <div class="card scroll"><table id="pkLog"></table></div>
+  </details>
+</div></section>
+
 <section class="band era" id="waivers"><div class="wrap">
   <h2>Waiver wire hall of fame</h2>
   <p id="wvSub"></p>
@@ -789,6 +852,7 @@ function renderHist(M){
   try{renderTrades(name,list)}catch(e){console.error(e)}
   try{renderExtras(name,list)}catch(e){console.error(e)}
   try{renderLookup(name)}catch(e){console.error(e)}
+  try{renderPicks(name)}catch(e){console.error(e)}
   const cy=String(M.S.league.season),done=seasons.filter(s=>s.done),champs=new Set(done.map(s=>Object.keys(per[s.y].place).find(k=>per[s.y].place[k]===1)));
   $("eraTitle").textContent=`All-time · ${seasons[0].y}–${seasons[seasons.length-1].y}`;
   $("eraSub").textContent=`${done.length} completed seasons${inc&&!done.find(s=>s.y===cy)?` plus ${cy} through Week ${M.done}`:""} · ${games.length} games · ${champs.size} different champions. Every number is calculated from Sleeper's weekly scores and playoff brackets.`;
@@ -967,7 +1031,7 @@ function renderExtras(name,list){
   function drawBoard(){const c=DR.find(x=>x.y===sel.value),srt=[...c.picks].map(p=>p.lg).sort((a,b)=>a-b),q=v=>Math.min(5,Math.floor(srt.filter(x=>x<v).length/srt.length*6));
     let h=`<div></div>`+Array.from({length:10},(_,i)=>`<div class="h">Pick ${i+1}</div>`).join("");
     for(let r=1;r<=c.rounds;r++){h+=`<div class="rh">Rd ${r}</div>`;for(let s=1;s<=10;s++){const p=c.picks.find(x=>x.rd===r&&x.no===(r-1)*10+s);if(!p){h+=`<div></div>`;continue}const i=q(p.lg);
-      h+=`<div class="bc" style="background:${ramp[i]};color:${i>=3?"#fff":"#0b1a24"}" data-tip="${esc(`${pk(p)} ${p.p} (${p.pos}) by ${name(p.by)}: ${f1(p.lg)} pts in league, ${f1(p.team)} for own team, ${p.st} starts`)}"><b class="pn">${esc(p.p)}</b><span>${esc(p.pos)} · ${N(p.by)}</span><em>${f1(p.lg)}</em></div>`}}
+      h+=`<div class="bc" style="background:${ramp[i]};color:${i>=3?"#fff":"#0b1a24"}" data-tip="${esc(`${pk(p)} ${p.p} (${p.pos}) by ${name(p.by)}: ${f1(p.lg)} pts in league, ${f1(p.team)} for own team, ${p.st} starts`)}"><b class="pn">${esc(p.p)}</b><span>${esc(p.pos)} · ${N(p.by)}</span>${p.via?`<a class="pkl via" href="#${p.pk}" data-pk="${p.pk}">via ${N(p.via)}</a>`:""}<em>${f1(p.lg)}</em></div>`}}
     $("drBoard").innerHTML=h;$("drNote").textContent=c.fresh?"This year's class: too early to judge.":`Class average ${f1(c.avg)} pts per pick.`}
   drawBoard();
   $("drLegend").innerHTML=`<span>Fewer points<span class="ramp">${ramp.map(c=>`<i style="background:${c}"></i>`).join("")}</span>more, within the class</span>`;
@@ -988,6 +1052,64 @@ function renderExtras(name,list){
   tb("wvMgr",["#","Manager","Pickups","FAAB spent","Pts from pickups","Pts per $1","Bids lost"],Object.entries(EX.waiverMgrs).sort((a,b)=>b[1].pts-a[1].pts).map(([id,v],i)=>`<tr><td>${i+1}</td><td class="team">${N(id)}</td><td>${v.n}</td><td>$${v.faab}</td><td>${f1(v.pts)}</td><td>${v.ppd==null?"–":f1(v.ppd)}</td><td>${v.lost}</td></tr>`));
   tb("wvAway",["Player","Pts","Lost by","Won by","When"],EX.gotAway.map(g=>`<tr><td>${pl(g)}</td><td>${f1(g.pts)}</td><td>${g.losers.map(l=>`${N(l.own)} <small style="color:var(--mute)">($${l.bid})</small>`).join("<br>")}</td><td>${N(g.winner)} <small style="color:var(--mute)">($${g.wbid})</small></td><td>${g.y} · Week ${Math.max(1,g.leg)}</td></tr>`));
   tb("wvBids",["Player","Bid","Pts after","Team","When"],EX.bigBids.map(a=>`<tr><td>${pl(a)}</td><td>$${a.bid}</td><td style="text-align:left" class="${a.y===CUR_Y?"":a.pts<a.bid*2?"neg":"pos"}">${f1(a.pts)}${a.y===CUR_Y?` <small style="color:var(--mute)">(this season)</small>`:""}</td><td>${N(a.own)}</td><td>${wk(a)}</td></tr>`));
+}
+
+// ---------- draft pick tracker ----------
+const PK=__PICKS__;
+let PKINIT=false;
+function renderPicks(name){
+  const N=id=>id?esc(name(id)):"–",PS=id=>{const n=name(id);return esc(n)+(/s$/i.test(n)?"’":"’s")},C=PK.chains,R=PK.rounds,rd=r=>({1:"1st",2:"2nd",3:"3rd"})[r]||r+"th";
+  const byId=Object.fromEntries(C.map(c=>[c.id,c]));
+  const m=PK.meta;$("pkSub").textContent=`${m.picks} draft picks have been traded since 2022, changing hands ${m.moves} times. ${m.used} of them have been used so far.`;
+  const most=[...C].sort((a,b)=>b.moves.length-a.moves.length)[0];
+  const bestAcq=C.filter(c=>c.status==="used"&&c.by!==c.orig).sort((a,b)=>b.team-a.team)[0];
+  const capTot=Object.entries(PK.capital).map(([o,d])=>[o,Object.values(d).reduce((a,v)=>a+v.reduce((x,y)=>x+y,0),0)]).sort((a,b)=>b[1]-a[1]);
+  $("pkKpi").innerHTML=[
+    ["Picks traded",String(m.picks),`${m.moves} moves in all`],
+    ["Most-traded pick",`${most.moves.length} trades`,`${most.label} (${name(most.orig)}${/s$/i.test(name(most.orig))?"’":"’s"})${most.player?` → ${most.player}`:""}`],
+    ["Best pick traded for",bestAcq?f1(bestAcq.team)+" pts":"–",bestAcq?`${bestAcq.player}, ${bestAcq.label} ${bestAcq.slot} for ${name(bestAcq.by)}`:""],
+    ["Most future picks",capTot[0][1]+" picks",`${name(capTot[0][0])}, ${PK.futSeasons.join("–")}`]
+  ].map(([h,v,p])=>`<div class="card aw"><h3>${esc(h)}</h3><b>${esc(v)}</b><p>${esc(p)}</p></div>`).join("");
+  const sel=$("pkSeason");
+  if(!sel.options.length){sel.innerHTML=PK.futSeasons.map(s=>`<option>${s}</option>`).join("");sel.onchange=()=>drawBoard()}
+  function drawBoard(){const s=sel.value,rows=PK.board[s],g=$("pkBoard");g.style.setProperty("--r",R);
+    let h=`<div></div>`+Array.from({length:R},(_,i)=>`<div class="h">${rd(i+1)}</div>`).join("");
+    rows.forEach(row=>{h+=`<div class="tn" title="${PS(row.orig)}">${PS(row.orig)}</div>`;row.picks.forEach((o,i)=>{const id=`pick-${s}-${i+1}-${row.rid}`;
+      h+=o===row.orig?`<div class="pc"><span>Own</span></div>`:`<a class="pc moved pkl" href="#${id}" data-pk="${id}"><b>${N(o)}</b><small>${byId[id]?`${byId[id].moves.length} trade${byId[id].moves.length>1?"s":""}`:"traded"}</small></a>`})});
+    g.innerHTML=h}
+  drawBoard();
+  // capital table
+  const seas=PK.futSeasons,mgrs=Object.keys(PK.board[seas[0]].reduce((a,r)=>(a[r.orig]=1,a),{}));
+  $("pkCap").innerHTML=`<thead><tr><th>Manager</th>${seas.map(s=>`<th>${s}</th>`).join("")}<th>1sts</th><th>Total</th></tr></thead><tbody>`+
+    mgrs.map(o=>{const d=PK.capital[o]||{},tot=seas.reduce((a,s)=>a+(d[s]||[]).reduce((x,y)=>x+y,0),0),firsts=seas.reduce((a,s)=>a+((d[s]||[])[0]||0),0);
+      return`<tr><td class="team">${N(o)}</td>${seas.map(s=>{const v=d[s]||Array(R).fill(0),n=v.reduce((x,y)=>x+y,0);return`<td data-sort="${n}" style="white-space:nowrap" class="${n>R?"pos":n<R?"neg":""}">${n} <small style="color:var(--mute)">(${v.map((c,i)=>c?`${c}×${rd(i+1)}`:"").filter(Boolean).join(", ")||"none"})</small></td>`}).join("")}<td>${firsts}</td><td>${tot}</td></tr>`}).join("")+`</tbody>`;
+  const journey=c=>`<div class="jr"><span>${N(c.orig)}</span>${c.moves.map(mv=>`<span class="ar">→ trade #${mv.n} →</span><span>${N(mv.to)}</span>`).join("")}</div>`;
+  const result=c=>c.status==="used"?`<span class="pn">${esc(c.player)}</span> <small>${esc(c.pos)}</small><br><small style="color:var(--mute)">pick ${c.slot} · ${f1(c.lg)} pts in league${c.by!==c.orig?`, ${f1(c.team)} for ${N(c.by)}`:""}</small>`:c.status==="future"?`<span style="color:var(--mute)">Not drafted yet · held by ${N(c.holder)}</span>`:`<span style="color:var(--mute)">No pick recorded</span>`;
+  $("pkMost").innerHTML=[...C].sort((a,b)=>b.moves.length-a.moves.length||a.season-b.season).slice(0,6).map(c=>`<div class="row"><a class="pkl" href="#${c.id}" data-pk="${c.id}"><b>${esc(c.label)}</b></a> <small style="color:var(--mute)">${PS(c.orig)} · ${c.moves.length} trades</small><p>${journey(c)}</p><p>${result(c)}</p></div>`).join("");
+  $("pkMgr").innerHTML=`<thead><tr><th>Manager</th><th>In / out</th><th>Best pick traded for</th><th>Best one sent away</th></tr></thead><tbody>`+
+    Object.entries(PK.managers).sort((a,b)=>(b[1].inn-b[1].out)-(a[1].inn-a[1].out)).map(([o,v])=>`<tr><td>${N(o)}</td><td style="font:inherit;text-align:right;white-space:nowrap">${v.inn} / ${v.out}</td><td>${v.best?`<span class="pn">${esc(v.best.player)}</span> <small>${esc(v.best.pos)}</small><br><small style="color:var(--mute)"><a class="pkl" href="#${v.best.id}" data-pk="${v.best.id}">${esc(v.best.label)}</a> · ${f1(v.best.team)} pts</small>`:"–"}</td><td>${v.gone?`<span class="pn">${esc(v.gone.player)}</span> <small>${esc(v.gone.pos)}</small><br><small style="color:var(--mute)"><a class="pkl" href="#${v.gone.id}" data-pk="${v.gone.id}">${esc(v.gone.label)}</a> · ${f1(v.gone.lg)} pts, used by ${N(v.gone.to)}</small>`:"–"}</td></tr>`).join("")+`</tbody>`;
+  // every traded pick, with filters
+  if(!PKINIT){PKINIT=true;
+    const ids=[...new Set(C.flatMap(c=>[c.orig,...c.moves.map(m=>m.to)]))].filter(Boolean).sort((a,b)=>name(a).localeCompare(name(b)));
+    $("pkMgrF").innerHTML=`<option value="">All managers</option>`+ids.map(id=>`<option value="${esc(id)}">${N(id)}</option>`).join("");
+    $("pkYrF").innerHTML=`<option value="">All years</option>`+[...new Set(C.map(c=>c.season))].sort().map(y=>`<option>${y}</option>`).join("");
+    ["pkMgrF","pkYrF"].forEach(id=>$(id).addEventListener("change",drawLog));
+    const box=$("pkBox"),sum=()=>$("pkSum").textContent=box.open?"Hide picks":`Show all ${C.length} traded picks`;box.addEventListener("toggle",sum);sum()}
+  function drawLog(){const mg=$("pkMgrF").value,yr=$("pkYrF").value;
+    const L=C.filter(c=>(!mg||c.orig===mg||c.moves.some(m=>m.to===mg||m.frm===mg))&&(!yr||c.season===yr));
+    $("pkCount").textContent=`${L.length} pick${L.length===1?"":"s"}`;
+    $("pkLog").innerHTML=`<thead><tr><th>Pick</th><th>Journey</th><th>Became</th></tr></thead><tbody>`+L.map(c=>`<tr id="${c.id}"><td><b>${esc(c.label)}</b><br><small style="color:var(--mute)">${PS(c.orig)}</small></td><td>${journey(c)}</td><td>${result(c)}</td></tr>`).join("")+`</tbody>`}
+  window.__drawPickLog=drawLog;drawLog();
+}
+{
+  const go=(id,smooth)=>{const box=$("pkBox");if(!box)return;if(window.__reveal)window.__reveal("pick-log");box.open=true;
+    let el=document.getElementById(id);if(!el){["pkMgrF","pkYrF"].forEach(x=>{$(x).value=""});window.__drawPickLog&&window.__drawPickLog();el=document.getElementById(id)}
+    if(!el)return;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;el.scrollIntoView({behavior:smooth&&!rm?"smooth":"auto",block:"center"});
+    el.classList.remove("flashrow");void el.offsetWidth;el.classList.add("flashrow")};
+  document.addEventListener("click",e=>{const a=e.target.closest("a.pkl");if(!a)return;e.preventDefault();e.stopPropagation();
+    try{history.pushState(null,"","#"+a.dataset.pk)}catch(_){}go(a.dataset.pk,true)},true);
+  const fromHash=()=>{const m=location.hash.match(/^#(pick-\d{4}-\d+-\d+)$/);if(m){setTimeout(()=>go(m[1],false),60);setTimeout(()=>go(m[1],false),700)}};
+  addEventListener("hashchange",fromHash);fromHash();
 }
 // ---------- trades (static snapshot) ----------
 const TR=__TRADES__;
@@ -1135,7 +1257,7 @@ const HGLOSS={
 {
   const box=$("backBtn"),stack=[];
   const show=()=>{box.classList.toggle("show",stack.length>0);$("backGo").textContent=stack.length>1?`Back (${stack.length})`:"Back to where you were"};
-  window.__saveSpot=el=>{const r=el.getBoundingClientRect(),cont=el.closest("[id]"),sel=el.matches("a.tl")?`a.tl[data-t="${el.dataset.t}"]`:`a.plink[data-pid="${el.dataset.pid}"]`;
+  window.__saveSpot=el=>{const r=el.getBoundingClientRect(),cont=el.closest("[id]"),sel=el.matches("a.tl")?`a.tl[data-t="${el.dataset.t}"]`:el.matches("a.pkl")?`a.pkl[data-pk="${el.dataset.pk}"]`:`a.plink[data-pid="${el.dataset.pid}"]`;
     stack.push({el,off:r.top,y:scrollY,hash:location.hash,pid:window.__curPlayer||null,cont:cont&&cont.id,sel,nth:cont?[...cont.querySelectorAll(sel)].indexOf(el):-1});if(stack.length>10)stack.shift();show()};
   const locate=s=>{if(s.el&&s.el.isConnected)return s.el;const c=s.cont&&document.getElementById(s.cont);if(!c)return null;const all=c.querySelectorAll(s.sel);return all[Math.max(0,s.nth)]||all[0]||null};
   $("backGo").addEventListener("click",()=>{const s=stack.pop();if(!s){show();return}
@@ -1154,7 +1276,7 @@ const HGLOSS={
   $("backX").addEventListener("click",()=>{stack.length=0;show()});
   addEventListener("keydown",e=>{if(e.key==="Escape"&&stack.length&&!document.activeElement.closest("#plq")){stack.length=0;show()}});
   // remember the spot before any trade or player link jumps (runs before those handlers)
-  document.addEventListener("click",e=>{const a=e.target.closest("a.tl,a.plink");if(a&&window.__saveSpot)window.__saveSpot(a)},true);
+  document.addEventListener("click",e=>{const a=e.target.closest("a.tl,a.plink,a.pkl");if(a&&window.__saveSpot)window.__saveSpot(a)},true);
 }
 // ---------- links from any "trade #N" mention to that trade in the log ----------
 {

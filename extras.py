@@ -19,7 +19,9 @@ for y in YRS:
         for p in picks:
             pid=p["player_id"];by=p["picked_by"];di=pos_of.get((d["season"],1),len(idx))
             team_pts,team_st,_=tenure(pid,by,di)
-            rows.append(dict(no=p["pick_no"],rd=p["round"],slot=p["draft_slot"],by=by,p=nm(pid),pos=ps(pid),lg=round(lgpts[pid],1),st=lgst[pid],team=round(team_pts,1)))
+            s2r={int(k):v for k,v in (d.get("slot_to_roster_id") or {}).items()};orid=s2r.get(p["draft_slot"]);oo=ownmap(d["season"]).get(orid)
+            rows.append(dict(no=p["pick_no"],rd=p["round"],slot=p["draft_slot"],by=by,p=nm(pid),pos=ps(pid),lg=round(lgpts[pid],1),st=lgst[pid],team=round(team_pts,1),
+                             via=oo if oo and oo!=by else None,pk=f"pick-{d['season']}-{p['round']}-{orid}"))
         avg=sum(r["lg"] for r in rows)/len(rows)
         rd_avg={rd:sum(r["lg"] for r in rows if r["rd"]==rd)/max(1,sum(1 for r in rows if r["rd"]==rd)) for rd in set(r["rd"] for r in rows)}
         for r in rows:r["vor"]=round(r["lg"]-rd_avg[r["rd"]],1)
