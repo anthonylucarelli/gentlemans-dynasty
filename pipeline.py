@@ -51,7 +51,7 @@ n=lambda a,b:(a or 0)+(b or 0)/100
 weeks={}
 for w in range(1,min(cfg["stateWeek"],lg["settings"]["playoff_week_start"]-1)+1):
     if os.path.exists(f"raw/{cur}/m{w}.json"):weeks[str(w)]=[[m["roster_id"],m["matchup_id"],m["points"] or 0] for m in json.load(open(f"raw/{cur}/m{w}.json")) if m["matchup_id"] is not None]
-snap=dict(league=dict(name=lg["name"],season=lg["season"],avatar=lg.get("avatar") or "",teams=lg["total_rosters"],playoffStart=lg["settings"]["playoff_week_start"],playoffTeams=lg["settings"]["playoff_teams"]),
+snap=dict(league=dict(id=CURRENT,name=lg["name"],season=lg["season"],avatar=lg.get("avatar") or "",teams=lg["total_rosters"],playoffStart=lg["settings"]["playoff_week_start"],playoffTeams=lg["settings"]["playoff_teams"]),
   users=[dict(id=u["user_id"],name=u["display_name"],team=(u.get("metadata") or {}).get("team_name") or "") for u in us],
   rosters=[dict(r=r["roster_id"],owner=r["owner_id"],w=r["settings"]["wins"],l=r["settings"]["losses"],t=r["settings"].get("ties",0),pf=n(r["settings"].get("fpts"),r["settings"].get("fpts_decimal")),pa=n(r["settings"].get("fpts_against"),r["settings"].get("fpts_against_decimal")),pp=n(r["settings"].get("ppts"),r["settings"].get("ppts_decimal"))) for r in ros],
   weeks=weeks,stateWeek=cfg["stateWeek"],asOf=cfg["asOf"])

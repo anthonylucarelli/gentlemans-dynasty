@@ -204,9 +204,11 @@ html{scroll-padding-top:72px}
 .mhead{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(16px,3vw,40px);align-items:center}
 .mhead .mtext{grid-column:1;grid-row:1}
 .mhead .kpis{grid-column:1/-1}
-.lgav{grid-column:2;grid-row:1;display:block;width:clamp(120px,17vw,210px);aspect-ratio:1;border-radius:24px;background:#fff;box-shadow:0 0 0 4px #a71930,0 12px 32px rgba(0,0,0,.4);overflow:hidden;transform:rotate(2deg)}
+.lgav{grid-column:2;grid-row:1;display:block;width:clamp(120px,17vw,210px);aspect-ratio:1;border-radius:24px;background:#fff;box-shadow:0 0 0 4px #a71930,0 12px 32px rgba(0,0,0,.4);overflow:hidden;}
 .lgav img{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1.3)}
 .lgav[hidden]{display:none}
+a.lgav{transition:transform .15s,box-shadow .15s}a.lgav:hover{transform:translateY(-2px);box-shadow:0 0 0 4px #a71930,0 16px 36px rgba(0,0,0,.5)}a.lgav:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.kick a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}.kick a:hover{text-decoration-color:#fff}
 @media(max-width:600px){.mhead{grid-template-columns:minmax(0,1fr)}.mhead .mtext{grid-row:2}.lgav{grid-column:1;grid-row:1;width:68px;border-radius:14px;box-shadow:0 0 0 3px #a71930,0 6px 16px rgba(0,0,0,.35);transform:none;margin-bottom:14px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .chips button{font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -228,7 +230,7 @@ html{scroll-padding-top:72px}
 </style>
 </head>
 <body>
-<header class="band mast"><div class="wrap mhead"><span class="lgav" id="lgBox" hidden><img id="lgAv" alt="" width="96" height="96"></span><div class="mtext">
+<header class="band mast"><div class="wrap mhead"><a class="lgav" id="lgBox" hidden target="_blank" rel="noopener"><img id="lgAv" alt="" width="96" height="96"></a><div class="mtext">
   <div class="kick" id="kick">Gentleman's Dynasty League</div>
   <div class="updated" id="updated"></div>
   <h1 id="headline">League summary</h1>
@@ -618,7 +620,8 @@ html{scroll-padding-top:72px}
 <script>
 {
 const SNAP=__SNAPSHOT__;
-const LEAGUE_ID="1326985781285257216";
+const LEAGUE_ID=(SNAP.league&&SNAP.league.id)||"1326985781285257216";
+const SLEEPER_URL="https://sleeper.com/leagues/"+LEAGUE_ID+"/league";
 const BUILT=__BUILT__;
 function showUpdated(live){document.getElementById("updated").innerHTML=`<i></i><span>Last updated ${esc(BUILT)}</span>${live?`<span style="opacity:.8">· live scores ${esc(live)}</span>`:""}`}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -659,8 +662,8 @@ function render(M){
   const {S,teams,byR,done,games,live}=M,T=r=>byR[r];
   const lead=teams[0],pfTop=[...teams].sort((a,b)=>b.pf-a.pf)[0];
   const lucky=[...teams].sort((a,b)=>b.luck-a.luck),best=games.flatMap(g=>[{t:g.a,p:g.pa,w:g.w},{t:g.b,p:g.pb,w:g.w}]).sort((a,b)=>b.p-a.p)[0];
-  {const av=S.league.avatar,img=$("lgAv");if(av&&img&&!img.dataset.set){img.dataset.set=1;img.onload=()=>$("lgBox").hidden=false;img.onerror=()=>$("lgBox").remove();img.alt=S.league.name+" league avatar";img.src="https://sleepercdn.com/avatars/"+encodeURIComponent(av);const f=document.getElementById("fav");if(f)f.href="https://sleepercdn.com/avatars/thumbs/"+encodeURIComponent(av)}}
-  $("kick").textContent=`${S.league.name} · ${S.league.season} season`;
+  {const av=S.league.avatar,img=$("lgAv");if($("lgBox")){$("lgBox").href=SLEEPER_URL;$("lgBox").title="Open the league on Sleeper";$("lgBox").setAttribute("aria-label","Open "+S.league.name+" on Sleeper")}if(av&&img&&!img.dataset.set){img.dataset.set=1;img.onload=()=>$("lgBox").hidden=false;img.onerror=()=>$("lgBox").remove();img.alt=S.league.name+" league avatar";img.src="https://sleepercdn.com/avatars/"+encodeURIComponent(av);const f=document.getElementById("fav");if(f)f.href="https://sleepercdn.com/avatars/thumbs/"+encodeURIComponent(av)}}
+  $("kick").innerHTML=`<a href="${SLEEPER_URL}" target="_blank" rel="noopener">${esc(S.league.name)}</a> · ${esc(String(S.league.season))} season · <a href="${SLEEPER_URL}" target="_blank" rel="noopener">Open on Sleeper ↗</a>`;
   $("headline").innerHTML=`${esc(lead.team)} leads at <span style="white-space:nowrap">${lead.w}–${lead.l}</span>${M.rem?` with ${M.rem} regular-season week${M.rem>1?"s":""} left`:""}`;
   $("sub").textContent=`Through Week ${done}${live?` · Week ${live} in progress`:""} · ${teams.filter(t=>t.status==="Clinched").length} teams have clinched a playoff spot · top ${S.league.playoffTeams} make the playoffs`;
   $("kpis").innerHTML=[
