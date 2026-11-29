@@ -1,0 +1,6 @@
+raw/
+data/*.json
+index.html
+cfg.json
+site/
+__pycache__/

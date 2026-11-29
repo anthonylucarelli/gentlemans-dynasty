@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gentleman's Dynasty League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a Sunday sports section for ten friends: confident, a little cheeky, numbers first.
+   IDEA: the league's own broadsheet: a turf-green masthead, a box-score grid, an awards column.
+   PICTURE: the season heat grid, every team's score every week, wins marked, in the first screen.
+   COLOUR and TYPE: turf green on newsprint white, gold accent for the playoff line; Oswald + Source Sans 3.
+   LAYOUT: masthead band with key figures, heat grid, standings, luck chart and awards, live week, footer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#0e1310);--card:light-dark(#ffffff,#151c17);--ink:light-dark(#141816,#eef2ec);--mute:light-dark(#5d665f,#a3ada5);
+--line:light-dark(#e3e2da,#26302a);--turf:light-dark(#1b5a37,#14432a);--turf2:light-dark(#2f7d4f,#3f9d66);--gold:light-dark(#c98f0c,#e8b53a);
+--win:light-dark(#1b5a37,#7fd3a0);--loss:light-dark(#a23a2a,#f0957f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.mast{background:var(--turf);color:#f4f7f2;padding-bottom:clamp(22px,3vw,36px)}
+.mast .kick{font-family:Oswald,sans-serif;font-weight:500;font-size:15px;opacity:.85;margin-bottom:10px}
+.mast h1{font-size:clamp(34px,5vw,52px);max-width:22ch}
+.mast .sub{margin:12px 0 0;opacity:.85}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:26px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden}
+.kpi{background:var(--turf);padding:14px 16px}
+.kpi b{display:block;font:600 clamp(24px,3vw,32px)/1.1 Oswald,sans-serif;white-space:nowrap}
+.kpi span{font-size:14px;opacity:.85}
+.kpi small{display:block;font-size:14px;opacity:.75;margin-top:2px}
+.grid{display:grid;grid-template-columns:minmax(0,170px) repeat(var(--n),minmax(44px,1fr));gap:2px;min-width:calc(170px + var(--n)*46px)}
+.grid .h{font:600 13px Oswald,sans-serif;color:var(--mute);text-align:center;padding:4px 0}
+.grid .tn{font-weight:600;font-size:15px;padding:8px 8px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell{position:relative;border-radius:4px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;padding:9px 2px;cursor:default}
+.cell.w::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.cell.live{background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 8px);color:var(--mute);font-style:italic}
+.legend{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;font-size:14px;color:var(--mute);margin-top:14px}
+.ramp{display:inline-flex;gap:2px;vertical-align:middle;margin:0 6px}.ramp i{width:22px;height:12px;border-radius:2px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:clamp(14px,2vw,22px)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font:600 13px Oswald,sans-serif;color:var(--mute);text-align:right;padding:8px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+td.team{font-weight:600;white-space:normal;min-width:150px}td.team small{display:block;font-weight:400;color:var(--mute)}
+tr.cut td{border-bottom:3px solid var(--gold)}
+.pos{color:var(--win)}.neg{color:var(--loss)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,2.5vw,28px);align-items:start}
+.luck{display:grid;gap:4px}
+.lrow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:15px}
+.lrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.track{position:relative;height:30px;border-left:1px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 calc(100%/11 - 1px),var(--line) calc(100%/11 - 1px) calc(100%/11))}
+.seg{position:absolute;top:14px;height:2px;background:var(--mute)}
+.mk{position:absolute;top:9px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}
+.mk.a{background:var(--ink)}.mk.e{background:var(--card);border:2px solid var(--turf2)}
+.lrow .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.axis{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 56px;gap:10px;font-size:13px;color:var(--mute)}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.aw h3{font-size:15px;font-weight:500;color:var(--mute)}
+.aw b{display:block;font:600 28px/1.15 Oswald,sans-serif;margin:4px 0 2px;white-space:nowrap}
+.aw p{margin:0;font-size:15px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.game .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:16px}
+.game .row+.row{border-top:1px solid var(--line)}
+.game .row b{font-variant-numeric:tabular-nums}
+.game .row.lead{font-weight:700}
+.scroll{overflow-x:auto}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 10px;border-radius:6px;opacity:0;transition:opacity .12s;max-width:260px;z-index:9}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer p{margin:0 0 6px;max-width:80ch}
+nav.links{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.links .wrap{display:flex;gap:4px 18px;padding:10px max(5vw,16px);overflow-x:auto;font:500 15px Oswald,sans-serif}
+nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.links a:hover{color:var(--turf2)}
+.era{background:var(--turf);color:#f4f7f2}
+.era h2{font-size:clamp(32px,4vw,46px)}.era p{margin:8px 0 0;opacity:.85;max-width:70ch}
+.toggle{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font-weight:600;min-height:44px;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:var(--gold)}
+.trophies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.trophy{border-top:6px solid var(--gold)}
+.trophy .yr{font:600 34px/1 Oswald,sans-serif}
+.trophy .tn{font-size:13px;color:var(--mute);margin:4px 0 12px}
+.trophy .ch{font:600 21px/1.15 Oswald,sans-serif}
+.trophy p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.trophy.cur{border-top-color:var(--line)}
+.fin{display:grid;grid-template-columns:minmax(0,190px) repeat(var(--n),minmax(70px,1fr));gap:2px;min-width:calc(190px + var(--n)*72px)}
+.fin .h{font:600 13px Oswald,sans-serif;color:var(--mute);text-align:center;padding:4px 0}
+.fin .tn{font-weight:600;padding:8px 8px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin .tn small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.fc{border-radius:4px;text-align:center;padding:7px 2px;font:600 18px/1.1 Oswald,sans-serif;background:var(--card);border:1px solid var(--line)}
+.fc small{display:block;font:400 13px "Source Sans 3",sans-serif;color:inherit;opacity:.8;margin-top:2px}
+.fc.p1{background:#e9b949;color:#2a1d00;border-color:transparent}.fc.p2{background:#cfd4da;color:#1b1f24;border-color:transparent}.fc.p3{background:#d6a275;color:#2b1607;border-color:transparent}
+.fc.po{background:light-dark(#e3f0e7,#1d3326)}.fc.na{background:transparent;border-style:dashed;color:var(--mute);font-weight:400}.fc.cur{font-style:italic}
+.h2h{display:grid;grid-template-columns:minmax(0,150px) repeat(var(--n),minmax(54px,1fr));gap:2px;min-width:calc(150px + var(--n)*56px)}
+.h2h .h{font:600 12px Oswald,sans-serif;color:var(--mute);text-align:center;padding:4px 2px;writing-mode:vertical-rl;transform:rotate(180deg);height:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-self:center}
+.h2h .tn{font-weight:600;font-size:14px;padding:7px 8px 7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc{border-radius:4px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;padding:8px 2px;white-space:nowrap}
+.hc.self{background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 7px)}
+.rec td{white-space:normal}.rec td:first-child{font-weight:600;min-width:150px}.rec td:nth-child(2){font:600 20px Oswald,sans-serif;white-space:nowrap}
+.rec th:nth-child(2),.rec td:nth-child(2){text-align:right}.rec th:nth-child(n+3),.rec td:nth-child(n+3){text-align:left}
+.bars{display:grid;gap:6px}
+.brow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:15px}
+.brow .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btrack{position:relative;height:22px}.btrack::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--mute)}
+.bfill{position:absolute;top:4px;height:14px;border-radius:3px}
+.brow .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.pbox h3{font-size:24px;margin-bottom:10px}
+.pbox .rd{font:500 13px Oswald,sans-serif;color:var(--mute);margin:12px 0 4px}
+.pbox .g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px}
+.pbox .g b{font-variant-numeric:tabular-nums;text-align:right}
+.pbox .g .wn{font-weight:700}
+.pbox .g + .g{border-top:1px dashed var(--line);padding-top:3px;margin-top:3px}
+.rivals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:16px}
+.tlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}.tlist.one{grid-template-columns:minmax(0,1fr)}
+.trade .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:14px;color:var(--mute);margin-bottom:10px}
+.trade .top b{color:var(--ink);font:600 16px Oswald,sans-serif}
+.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.side{border-radius:6px;padding:10px 12px;background:light-dark(#f4f3ee,#1b231e)}
+.side.win{background:light-dark(#e3f0e7,#1d3326);box-shadow:inset 3px 0 0 var(--win)}
+.side h4{margin:0 0 6px;font:600 16px/1.2 Oswald,sans-serif;display:flex;justify-content:space-between;gap:8px}
+.side h4 span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.side .a{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:2px 0}
+.side .a span:last-child{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.side .got{font-size:12px;color:var(--mute);margin-bottom:4px}
+.chain .row{padding:10px 0;border-bottom:1px solid var(--line)}.chain .row:last-child{border:0}
+.chain .row b{font:600 17px Oswald,sans-serif}.chain .row p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:8px 0 16px}
+.filters label{display:flex;gap:8px;align-items:center;font-weight:600}
+.filters select{font:16px "Source Sans 3",sans-serif;min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.filters select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.brow{grid-template-columns:minmax(0,110px) minmax(0,1fr) 44px}.lrow,.axis{grid-template-columns:minmax(0,96px) minmax(0,1fr) 44px}.grid{grid-template-columns:minmax(0,110px) repeat(var(--n),minmax(40px,1fr));min-width:calc(110px + var(--n)*42px)}}
+@media(prefers-reduced-motion:no-preference){.cell{transition:transform .15s}.cell:hover{transform:scale(1.08)}}
+</style>
+</head>
+<body>
+<header class="band mast"><div class="wrap">
+  <div class="kick" id="kick">Gentleman's Dynasty League</div>
+  <h1 id="headline">League summary</h1>
+  <p class="sub" id="sub"></p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+<nav class="links" aria-label="Sections"><div class="wrap">
+  <a href="#this-season">This season</a><a href="#season-standings">Standings</a><a href="#all-time">All-time</a><a href="#champions">Champions</a><a href="#managers">Managers</a><a href="#finishes">Finishes</a><a href="#head-to-head">Head-to-head</a><a href="#records">Record book</a><a href="#playoffs">Playoffs</a><a href="#players">Players</a><a href="#bench">Bench regret</a><a href="#trades">Trades</a><a href="#trade-log">Every trade</a>
+</div></nav>
+
+<section class="band" id="this-season"><div class="wrap">
+  <h2>Every score, every week</h2>
+  <p class="lede">Darker green means more points. A dot marks a win. Teams are in standings order.</p>
+  <div class="scroll"><div class="grid" id="heat"></div></div>
+  <div class="legend" id="heatLegend"></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="season-standings"><div class="wrap">
+  <h2>Standings</h2>
+  <p class="lede">The gold line is the playoff cut. <b>All-play</b> is the record a team would have if it played everyone every week. <b>Bench pts</b> are points left on the bench (best possible lineup minus actual).</p>
+  <div class="card scroll"><table id="standings"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Who's been lucky?</h2>
+    <p class="lede">Solid dot: actual wins. Ring: the wins a team "should" have, based on how its score ranked each week. Plus numbers mean a friendly schedule.</p>
+    <div class="card"><div class="luck" id="luck"></div></div>
+  </div>
+  <div>
+    <h2>Season awards</h2>
+    <p class="lede">Completed weeks only.</p>
+    <div class="awards" id="awards"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 id="liveTitle">This week</h2>
+  <p class="lede" id="liveNote"></p>
+  <div class="games" id="games"></div>
+</div></section>
+
+<section class="band era" id="all-time"><div class="wrap">
+  <h2 id="eraTitle">All-time</h2>
+  <p id="eraSub"></p>
+  <label class="toggle"><input type="checkbox" id="incCur" checked> <span id="incLbl">Include this season so far</span></label>
+</div></section>
+
+<section class="band" id="champions"><div class="wrap">
+  <h2>The Vonta Leach trophy case</h2>
+  <p class="lede">Every champion, the final they won, and who had the best regular season.</p>
+  <div class="trophies" id="trophies"></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="managers"><div class="wrap">
+  <h2>Manager careers</h2>
+  <p class="lede">Regular-season record, points and all-play cover weeks 1–14. Playoff record counts every winners-bracket game, including 3rd- and 5th-place games. Sorted by titles, then finals, then win %.</p>
+  <div class="card scroll"><table id="career"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Career luck</h2>
+    <p class="lede">Actual regular-season wins minus the wins each manager's weekly scores "earned" against the whole league.</p>
+    <div class="card"><div class="bars" id="cLuck"></div></div>
+  </div>
+  <div>
+    <h2>Scoring by season</h2>
+    <p class="lede">Average points per regular-season week, and that season's rank.</p>
+    <div class="card scroll"><table id="ppg"></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="finishes"><div class="wrap">
+  <h2>Where everyone finished</h2>
+  <p class="lede">Final place each season, from the playoff bracket for the top 6 and from the standings for the rest. Gold, silver and bronze for the podium; green for other playoff teams.</p>
+  <div class="scroll"><div class="fin" id="fin"></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="head-to-head"><div class="wrap">
+  <h2>Head-to-head</h2>
+  <p class="lede">Read across: each row's record against each column, regular season and playoffs combined. Green means the row manager leads the series, red means they trail.</p>
+  <div class="scroll"><div class="h2h" id="h2h"></div></div>
+  <div class="rivals" id="rivals"></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="records"><div class="wrap">
+  <h2>Record book</h2>
+  <p class="lede">Single-game records include playoff games. Season records are regular season only.</p>
+  <div class="card scroll"><table class="rec" id="recbook"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="playoffs"><div class="wrap">
+  <h2>Playoff history</h2>
+  <p class="lede">Six teams make it, and the top two seeds get a bye. Round 1 is Week 15, the semifinals Week 16, the final Week 17.</p>
+  <div class="games" id="pHist"></div>
+</div></section>
+
+<section class="band era" id="players"><div class="wrap">
+  <h2>Player records</h2>
+  <p id="plSub"></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="awards" id="plKpi"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Biggest games by a starter</h2>
+    <p class="lede">The ten best single-game performances by a player in someone's lineup.</p>
+    <div class="card scroll"><table class="rec" id="plTop"></table></div>
+  </div>
+  <div>
+    <h2>Best game at each position</h2>
+    <p class="lede">Starters only.</p>
+    <div class="awards" id="plPos"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="bench"><div class="wrap">
+  <h2>Bench regret</h2>
+  <p class="lede">A benched player who outscored the lowest-scoring starter he could have replaced. "Gap" is the points that one swap would have added.</p>
+  <div class="card scroll"><table class="rec" id="plMis"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>When the lineup cost the game</h2>
+  <p class="lede">Losses where the best possible lineup from the same roster would have outscored the opponent.</p>
+  <div class="card scroll"><table class="rec" id="plLoss"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Letdowns</h2>
+    <p class="lede">Starters who fell furthest below their own average that season (at least six starts). Sleeper doesn't publicly offer projection data, so a player's season average stands in for what was expected.</p>
+    <div class="card scroll"><table class="rec" id="plLet"></table></div>
+  </div>
+  <div>
+    <h2>Lowest-scoring starts</h2>
+    <p class="lede">Negative points included.</p>
+    <div class="card scroll"><table class="rec" id="plWorst"></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Coaching report</h2>
+  <p class="lede"><b>Lineup %</b> is points started divided by the best possible lineup. <b>Losses on lineup</b> counts losses a better lineup would have won. <b>Zeros</b> are starters who scored exactly 0, usually because of injury or a bye. Every counted game is included: regular season and winners-bracket playoffs.</p>
+  <div class="card scroll"><table id="plCoach"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>League legends</h2>
+  <p class="lede">Most total points as a starter for any team in this league.</p>
+  <div class="card scroll"><table id="plLead"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Franchise players</h2>
+  <p class="lede">The three players who have scored the most points in each manager's starting lineup.</p>
+  <div class="games" id="plFr"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Best player seasons</h2>
+    <p class="lede">Most regular-season points started for a single team.</p>
+    <div class="card scroll"><table class="rec" id="plSea"></table></div>
+  </div>
+  <div>
+    <h2>Playoff heroes and journeymen</h2>
+    <p class="lede">Most total playoff points as a starter, and players started by the most different managers.</p>
+    <div class="card scroll"><table class="rec" id="plHero"></table></div>
+  </div>
+</div></section>
+
+<section class="band era" id="trades"><div class="wrap">
+  <h2>Trade history</h2>
+  <p id="trSub"></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="awards" id="trKpi"></div>
+  <p class="lede" style="margin-top:18px">How trades are scored: each side gets the starter points its new players scored for it, from the trade until they left that roster. A traded pick counts the drafted player's starter points for the team that used it. Picks not yet drafted, or traded on before the draft, count 0 for now. Trades from this season, or with future picks, are marked <span class="tag">Still playing out</span>.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>The most lopsided trades</h2>
+  <p class="lede">Biggest gap in points between the two sides.</p>
+  <div class="tlist" id="trLop"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>The fairest trades</h2>
+  <p class="lede">Closest outcomes among completed trades where both sides got at least 150 points.</p>
+  <div class="tlist" id="trBal"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Trader leaderboard</h2>
+  <p class="lede"><b>Trade record</b> counts a trade as won when that side got more points. <b>Net pts</b> is points received minus points sent away, summed over all trades.</p>
+  <div class="card scroll"><table id="trMgr"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Most-traded players</h2>
+    <p class="lede">Every stop, in order.</p>
+    <div class="card"><div id="trMost" class="chain"></div></div>
+  </div>
+  <div>
+    <h2>When trades happen</h2>
+    <p class="lede">By season and by point in the season.</p>
+    <div class="card"><div class="bars" id="trWhen"></div></div>
+    <h2 style="margin-top:28px">Favorite trade partners</h2>
+    <div class="card scroll" style="margin-top:10px"><table class="rec" id="trPairs"></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Best single pickups</h2>
+    <p class="lede">The individual players or picks that gave their new team the most starter points.</p>
+    <div class="card scroll"><table class="rec" id="trAcq"></table></div>
+  </div>
+  <div>
+    <h2>Trades that won titles</h2>
+    <p class="lede">Players acquired by trade who started in a championship-winning final.</p>
+    <div class="card scroll"><table class="rec" id="trTitle"></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Blockbusters</h2>
+    <p class="lede">Most players and picks moved in a single deal.</p>
+    <div class="tlist one" id="trBig"></div>
+  </div>
+  <div>
+    <h2>Boomerangs</h2>
+    <p class="lede">Players a manager traded away and later traded to get back.</p>
+    <div class="card scroll"><table class="rec" id="trBoom"></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="trade-log"><div class="wrap">
+  <h2>Every trade</h2>
+  <div class="filters">
+    <label>Manager <select id="fMgr"></select></label>
+    <label>Season <select id="fYr"></select></label>
+    <label>Sort <select id="fSort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="gap">Most lopsided</option></select></label>
+    <span id="fCount" style="color:var(--mute)"></span>
+  </div>
+  <div class="tlist" id="trLog"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p id="src"></p>
+  <p>Power and luck numbers are calculated here from Sleeper's weekly scores. Playoff "Clinched" and "Eliminated" use wins only and assume nothing about tiebreakers, so they're conservative.</p>
+  <p id="plFoot"></p>
+</div></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+{
+const SNAP=__SNAPSHOT__;
+const LEAGUE_ID="1326985781285257216";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1=n=>n.toFixed(1),f2=n=>n.toFixed(2);
+const $=id=>document.getElementById(id);
+
+function model(S){
+  const N=S.rosters.length,regEnd=S.league.playoffStart-1;
+  const nameOf={};S.users.forEach(u=>nameOf[u.id]=u);
+  const done=Math.max(...S.rosters.map(r=>r.w+r.l+r.t));
+  const teams=S.rosters.map(r=>{const u=nameOf[r.owner]||{};return{...r,team:u.team||u.name||("Team "+r.r),mgr:u.name||"",scores:[],res:[],opp:[]}});
+  const byR={};teams.forEach(t=>byR[t.r]=t);
+  const allW={};teams.forEach(t=>{allW[t.r]=0;t.exp=0});
+  const games=[];
+  for(let w=1;w<=done;w++){
+    const rows=(S.weeks[w]||[]);
+    rows.forEach(([r,m,p])=>{const t=byR[r];if(!t)return;const o=rows.find(x=>x[1]===m&&x[0]!==r);t.scores[w]=p;t.opp[w]=o?o[0]:null;t.res[w]=o?(p>o[2]?"W":p<o[2]?"L":"T"):"-"});
+    rows.forEach(([r,,p])=>{let x=0;rows.forEach(([r2,,p2])=>{if(r2!==r)x+=p>p2?1:p===p2?.5:0});allW[r]+=x;byR[r]&&(byR[r].exp+=x/(N-1))});
+    const seen=new Set();rows.forEach(([r,m,p])=>{if(seen.has(m))return;seen.add(m);const o=rows.find(x=>x[1]===m&&x[0]!==r);if(o)games.push({w,a:r,b:o[0],pa:p,pb:o[2]})});
+  }
+  teams.forEach(t=>{
+    t.ap=allW[t.r];t.apL=done*(N-1)-t.ap;t.luck=t.w-t.exp;t.bench=Math.max(0,t.pp-t.pf);
+    const s=t.scores.filter(x=>x!=null);t.hi=Math.max(...s);t.lo=Math.min(...s);
+    const r=t.res.filter(Boolean);let k=0;const last=r[r.length-1];while(k<r.length&&r[r.length-1-k]===last)k++;t.streak=last?last+k:"";
+    const l3=s.slice(-3);t.l3=l3.reduce((a,b)=>a+b,0)/l3.length;
+  });
+  teams.sort((a,b)=>(b.w-a.w)||(b.pf-a.pf));
+  const rem=Math.max(0,regEnd-done),P=S.league.playoffTeams;
+  teams.forEach(t=>{const maxW=t.w+rem;
+    const canReach=teams.filter(o=>o!==t&&o.w+rem>=t.w).length;
+    const above=teams.filter(o=>o!==t&&o.w>maxW).length;
+    t.status=canReach<=P-1?"Clinched":above>=P?"Eliminated":"Alive"});
+  const live=S.stateWeek>done&&S.stateWeek<=regEnd&&S.weeks[S.stateWeek]?S.stateWeek:null;
+  return{S,N,teams,byR,done,rem,games,live,regEnd};
+}
+
+function render(M){
+  const {S,teams,byR,done,games,live}=M,T=r=>byR[r];
+  const lead=teams[0],pfTop=[...teams].sort((a,b)=>b.pf-a.pf)[0];
+  const lucky=[...teams].sort((a,b)=>b.luck-a.luck),best=games.flatMap(g=>[{t:g.a,p:g.pa,w:g.w},{t:g.b,p:g.pb,w:g.w}]).sort((a,b)=>b.p-a.p)[0];
+  $("kick").textContent=`${S.league.name} · ${S.league.season} season`;
+  $("headline").textContent=`${lead.team} leads at ${lead.w}–${lead.l}${M.rem?` with ${M.rem} regular-season week${M.rem>1?"s":""} left`:""}`;
+  $("sub").textContent=`Through Week ${done}${live?` · Week ${live} in progress`:""} · ${teams.filter(t=>t.status==="Clinched").length} teams have clinched a playoff spot · top ${S.league.playoffTeams} make the playoffs`;
+  $("kpis").innerHTML=[
+    [`${lead.w}–${lead.l}`,"Best record",lead.team],
+    [f1(pfTop.pf),"Most points scored",pfTop.team],
+    [f2(best.p),"Best single week",`${T(best.t).team}, Week ${best.w}`],
+    [(lucky[0].luck>0?"+":"")+f1(lucky[0].luck),"Luckiest team (wins vs expected)",lucky[0].team]
+  ].map(([b,s,sm])=>`<div class="kpi"><span>${esc(s)}</span><b>${esc(b)}</b><small>${esc(sm)}</small></div>`).join("");
+
+  // heat grid
+  const all=teams.flatMap(t=>t.scores.filter(x=>x!=null)),mn=Math.min(...all),mx=Math.max(...all);
+  const ramp=["#e6f2ea","#b9dcc5","#86c19d","#4f9d6f","#2a7a4b","#0f4d2c"];
+  const col=p=>{const i=Math.min(5,Math.floor((p-mn)/(mx-mn+1e-9)*6));return[ramp[i],i>=3?"#fff":"#13261b"]};
+  const wks=[...Array(done).keys()].map(i=>i+1);const cols=live?[...wks,live]:wks;
+  const g=$("heat");g.style.setProperty("--n",cols.length);
+  let h=`<div class="h"></div>`+cols.map(w=>`<div class="h">${w===live?"Wk "+w+"*":"Wk "+w}</div>`).join("");
+  teams.forEach(t=>{
+    h+=`<div class="tn" title="${esc(t.team)}">${esc(t.team)}</div>`;
+    cols.forEach(w=>{
+      if(w===live){const row=(S.weeks[w]||[]).find(x=>x[0]===t.r);h+=`<div class="cell live" data-tip="${esc(`${t.team}: ${row?f2(row[2]):"–"} so far in Week ${w}`)}">${row?f1(row[2]):"–"}</div>`;return}
+      const p=t.scores[w];if(p==null){h+=`<div class="cell"></div>`;return}
+      const [bg,fg]=col(p),o=T(t.opp[w]);
+      h+=`<div class="cell ${t.res[w]==="W"?"w":""}" style="background:${bg};color:${fg}" data-tip="${esc(`Week ${w}: ${t.team} ${f2(p)} – ${o?f2(o.scores[w]):""} ${o?o.team:""} (${t.res[w]==="W"?"win":t.res[w]==="L"?"loss":"tie"})`)}">${f1(p)}</div>`;
+    });
+  });
+  g.innerHTML=h;
+  $("heatLegend").innerHTML=`<span>${f1(mn)}<span class="ramp">${ramp.map(c=>`<i style="background:${c}"></i>`).join("")}</span>${f1(mx)} pts</span><span><span class="dot"></span>Win</span>${live?`<span>* Week ${live} is in progress (striped)</span>`:""}`;
+
+  // standings
+  const P=S.league.playoffTeams;
+  $("standings").innerHTML=`<thead><tr><th>#</th><th>Team</th><th>Record</th><th>Pts for</th><th>Pts against</th><th>All-play</th><th>Luck</th><th>Bench pts</th><th>Last 3 avg</th><th>Streak</th><th>Playoffs</th></tr></thead><tbody>`+
+   teams.map((t,i)=>`<tr class="${i===P-1?"cut":""}"><td>${i+1}</td><td class="team">${esc(t.team)}<small>${esc(t.mgr)}</small></td><td>${t.w}–${t.l}${t.t?"–"+t.t:""}</td><td>${f2(t.pf)}</td><td>${f2(t.pa)}</td><td>${f1(t.ap)}–${f1(t.apL)}</td><td class="${t.luck>=0.5?"pos":t.luck<=-0.5?"neg":""}">${t.luck>0?"+":""}${f1(t.luck)}</td><td>${f1(t.bench)}</td><td>${f1(t.l3)}</td><td>${esc(t.streak)}</td><td><span class="tag ${t.status==="Clinched"?"pos":t.status==="Eliminated"?"neg":""}">${t.status}</span></td></tr>`).join("")+`</tbody>`;
+
+  // luck
+  const lk=[...teams].sort((a,b)=>b.luck-a.luck),X=v=>v/done*100;
+  $("luck").innerHTML=lk.map(t=>{const a=X(t.w),e=X(t.exp);return`<div class="lrow" data-tip="${esc(`${t.team}: ${t.w} actual wins, ${f1(t.exp)} expected`)}"><div class="nm">${esc(t.team)}</div><div class="track"><div class="seg" style="left:${Math.min(a,e)}%;width:${Math.abs(a-e)}%"></div><div class="mk e" style="left:${e}%"></div><div class="mk a" style="left:${a}%"></div></div><div class="v ${t.luck>=0.5?"pos":t.luck<=-0.5?"neg":""}">${t.luck>0?"+":""}${f1(t.luck)}</div></div>`}).join("")+
+   `<div class="axis"><div></div><div><span>0 wins</span><span>${done}</span></div><div></div></div>
+    <div class="legend"><span><span class="dot"></span>Actual wins</span><span><span class="dot" style="background:transparent;border:2px solid var(--turf2)"></span>Expected wins</span></div>`;
+
+  // awards
+  const sc=games.flatMap(g=>[{t:g.a,p:g.pa,o:g.pb,w:g.w},{t:g.b,p:g.pb,o:g.pa,w:g.w}]);
+  const low=[...sc].sort((a,b)=>a.p-b.p)[0],blow=[...games].sort((a,b)=>Math.abs(b.pa-b.pb)-Math.abs(a.pa-a.pb))[0],close=[...games].sort((a,b)=>Math.abs(a.pa-a.pb)-Math.abs(b.pa-b.pb))[0];
+  const hardL=sc.filter(x=>x.p<x.o).sort((a,b)=>b.p-a.p)[0],cheap=sc.filter(x=>x.p>x.o).sort((a,b)=>a.p-b.p)[0];
+  const tops={};for(let w=1;w<=done;w++){const b=sc.filter(x=>x.w===w).sort((a,b)=>b.p-a.p)[0];tops[b.t]=(tops[b.t]||0)+1}
+  const topT=Object.entries(tops).sort((a,b)=>b[1]-a[1])[0],benchK=[...teams].sort((a,b)=>b.bench-a.bench)[0];
+  const gl=g=>{const win=g.pa>g.pb?g.a:g.b,los=win===g.a?g.b:g.a;return`${T(win).team} over ${T(los).team}, Week ${g.w}`};
+  $("awards").innerHTML=[
+    ["Weekly top scorer most often",`${topT[1]} weeks`,T(+topT[0]).team],
+    ["Biggest blowout",`${f2(Math.abs(blow.pa-blow.pb))} pts`,gl(blow)],
+    ["Closest game",`${f2(Math.abs(close.pa-close.pb))} pts`,gl(close)],
+    ["Most points in a loss",f2(hardL.p),`${T(hardL.t).team}, Week ${hardL.w}`],
+    ["Fewest points in a win",f2(cheap.p),`${T(cheap.t).team}, Week ${cheap.w}`],
+    ["Lowest score",f2(low.p),`${T(low.t).team}, Week ${low.w}`],
+    ["Most points left on the bench",f1(benchK.bench),benchK.team]
+  ].map(([h3,b,p])=>`<div class="card aw"><h3>${esc(h3)}</h3><b>${esc(b)}</b><p>${esc(p)}</p></div>`).join("");
+
+  // live week
+  if(live){
+    const rows=S.weeks[live],ms=[...new Set(rows.map(x=>x[1]))].sort((a,b)=>a-b);
+    $("liveTitle").textContent=`Week ${live} matchups`;
+    $("liveNote").textContent=`In progress. Scores as of ${S.asOf}.`;
+    $("games").innerHTML=ms.map(m=>{const [a,b]=rows.filter(x=>x[1]===m);if(!a||!b)return"";const r=x=>`<div class="row ${x[2]>(x===a?b:a)[2]?"lead":""}"><span>${esc(T(x[0]).team)} <small style="color:var(--mute)">(${T(x[0]).w}–${T(x[0]).l})</small></span><b>${f2(x[2])}</b></div>`;return`<div class="card game">${r(a)}${r(b)}</div>`}).join("");
+  }else{$("liveTitle").textContent="Latest results";$("liveNote").textContent=`Week ${done} final scores.`;
+    $("games").innerHTML=games.filter(g=>g.w===done).map(g=>`<div class="card game"><div class="row ${g.pa>g.pb?"lead":""}"><span>${esc(T(g.a).team)}</span><b>${f2(g.pa)}</b></div><div class="row ${g.pb>g.pa?"lead":""}"><span>${esc(T(g.b).team)}</span><b>${f2(g.pb)}</b></div></div>`).join("")}
+  $("src").textContent=`Data from the Sleeper API (league ${LEAGUE_ID}, plus the linked 2022–2025 leagues). Updated ${S.asOf}.`;
+  LAST=M;if(typeof renderHist==="function")renderHist(M);
+}
+
+// ---------- all-time ----------
+const HIST=__HISTORY__;
+let LAST=null;
+const ord=n=>n+(["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd"][n%100]||"th");
+const pct=x=>isFinite(x)?(x).toFixed(3).replace(/^0/,""):"–";
+
+function buildHist(M,inc){
+  const users={};M.S.users.forEach(u=>users[u.id]=u);
+  const name=id=>{const u=users[id];return u?(u.team||u.name):(HIST.former[id]||"Unknown")};
+  const handle=id=>{const u=users[id];return u?u.name:"former manager"};
+  const ownerOf={};M.teams.forEach(t=>ownerOf[t.r]=t.owner);
+  const seasons=HIST.seasons.filter(s=>s.y!==String(M.S.league.season)).map(s=>({y:s.y,done:true,weeks:s.weeks,po:s.po,st:s.st,nw:14}));
+  if(inc&&M.done>0){const wk={};for(let w=1;w<=M.done;w++)wk[w]=(M.S.weeks[w]||[]).map(([r,m,p])=>[ownerOf[r],m,p]);
+    seasons.push({y:String(M.S.league.season),done:false,weeks:wk,po:[],st:M.teams.map(t=>[t.owner,t.w,t.l,t.pf,t.pa,t.pp]),nw:M.done})}
+  const games=[],per={},C={};
+  const car=id=>C[id]||(C[id]={id,seasons:0,w:0,l:0,pf:0,pa:0,g:0,ap:0,apG:0,exp:0,titles:0,finals:0,apps:0,pw:0,pl:0,best:99,fin:{}});
+  seasons.forEach(s=>{
+    const N=s.st.length,sap={};
+    for(let w=1;w<=s.nw;w++){const rows=s.weeks[w]||[];
+      rows.forEach(([id,,p])=>{let x=0;rows.forEach(([i2,,p2])=>{if(i2!==id)x+=p>p2?1:p===p2?.5:0});const c=car(id);c.ap+=x;c.apG+=N-1;c.exp+=x/(N-1);sap[id]=(sap[id]||0)+x});
+      const seen=new Set();rows.forEach(([id,m,p])=>{if(m==null||seen.has(m))return;seen.add(m);const o=rows.find(x=>x[1]===m&&x[0]!==id);if(o)games.push({y:s.y,w,a:id,b:o[0],pa:p,pb:o[2],po:0})})}
+    s.po.forEach(([r,wi,lo,pw,pl,place])=>games.push({y:s.y,w:14+r,a:wi,b:lo,pa:pw,pb:pl,po:1,place,r}));
+    const rank=[...s.st].sort((a,b)=>(b[1]-a[1])||(b[3]-a[3])),inPo=new Set(s.po.flatMap(p=>[p[1],p[2]])),place={};
+    if(s.done){s.po.forEach(([,wi,lo,,,p])=>{if(p){place[wi]=p;place[lo]=p+1}});let k=7;rank.forEach(x=>{if(!inPo.has(x[0]))place[x[0]]=k++})}
+    per[s.y]={rank:rank.map(x=>x[0]),place,st:Object.fromEntries(s.st.map(x=>[x[0],x])),done:s.done,nw:s.nw,ap:sap,N,s};
+    s.st.forEach(([id,w,l,pf,pa])=>{const c=car(id);c.seasons++;c.w+=w;c.l+=l;c.pf+=pf;c.pa+=pa;c.g+=w+l;
+      if(s.done){c.fin[s.y]=place[id];c.best=Math.min(c.best,place[id]);if(inPo.has(id))c.apps++;if(place[id]===1)c.titles++;if(place[id]<=2)c.finals++}
+      else c.fin[s.y]=-(rank.findIndex(x=>x[0]===id)+1)});
+  });
+  games.filter(g=>g.po).forEach(g=>{car(g.a).pw++;car(g.b).pl++});
+  const list=Object.values(C).sort((a,b)=>(b.titles-a.titles)||(b.finals-a.finals)||(b.w/b.g-a.w/a.g));
+  return{seasons,games,per,C,list,name,handle};
+}
+
+function renderHist(M){
+  const inc=$("incCur").checked,Hd=buildHist(M,inc),{seasons,games,per,C,list,name,handle}=Hd;
+  try{renderPlayers(name,list)}catch(e){console.error(e)}
+  try{renderTrades(name,list)}catch(e){console.error(e)}
+  const cy=String(M.S.league.season),done=seasons.filter(s=>s.done),champs=new Set(done.map(s=>Object.keys(per[s.y].place).find(k=>per[s.y].place[k]===1)));
+  $("eraTitle").textContent=`All-time · ${seasons[0].y}–${seasons[seasons.length-1].y}`;
+  $("eraSub").textContent=`${done.length} completed seasons${inc&&!done.find(s=>s.y===cy)?` plus ${cy} through Week ${M.done}`:""} · ${games.length} games · ${champs.size} different champions. Every number is calculated from Sleeper's weekly scores and playoff brackets.`;
+  $("incLbl").textContent=`Include ${cy} season so far`;
+  const N=id=>esc(name(id)),wk=g=>g.po?(g.place===1?"Final":g.place===3?"3rd-place game":g.place===5?"5th-place game":g.r===1?"Quarterfinal":"Semifinal"):"Week "+g.w;
+
+  // trophy case
+  $("trophies").innerHTML=done.map(s=>{const P=per[s.y],ch=Object.keys(P.place).find(k=>P.place[k]===1),ru=Object.keys(P.place).find(k=>P.place[k]===2),th=Object.keys(P.place).find(k=>P.place[k]===3),f=s.po.find(p=>p[5]===1),top=P.rank[0],ts=P.st[top];
+    return`<div class="card trophy"><div class="yr">${s.y}</div><div class="tn">${esc(HIST.titles[s.y]||"Champion")}</div><div class="ch">${N(ch)}</div><p>${esc(handle(ch))}</p><p style="margin-top:10px">Beat ${N(ru)} ${f2(f[3])}–${f2(f[4])} in the final</p><p>3rd place: ${N(th)}</p><p>Best regular season: ${N(top)} (${ts[1]}–${ts[2]})</p></div>`}).join("")+
+    (done.find(s=>s.y===cy)?"":`<div class="card trophy cur"><div class="yr">${cy}</div><div class="tn">In progress</div><div class="ch">${esc(M.teams[0].team)}</div><p>leads at ${M.teams[0].w}–${M.teams[0].l} after Week ${M.done}</p></div>`);
+
+  // career table
+  $("career").innerHTML=`<thead><tr><th>#</th><th>Manager</th><th>Seasons</th><th>Titles</th><th>Finals</th><th>Playoffs</th><th>Record</th><th>Win %</th><th>All-play %</th><th>Luck</th><th>Pts/wk</th><th>Pts against/wk</th><th>Playoff W–L</th><th>Best finish</th></tr></thead><tbody>`+
+   list.map((c,i)=>`<tr><td>${i+1}</td><td class="team">${N(c.id)}<small>${esc(handle(c.id))}</small></td><td>${c.seasons}</td><td>${c.titles||"–"}</td><td>${c.finals||"–"}</td><td>${c.apps}</td><td>${c.w}–${c.l}</td><td>${pct(c.w/c.g)}</td><td>${pct(c.ap/c.apG)}</td><td class="${c.w-c.exp>=1?"pos":c.w-c.exp<=-1?"neg":""}">${c.w-c.exp>0?"+":""}${f1(c.w-c.exp)}</td><td>${f1(c.pf/c.g)}</td><td>${f1(c.pa/c.g)}</td><td>${c.pw+c.pl?c.pw+"–"+c.pl:"–"}</td><td>${c.best<99?ord(c.best):"–"}</td></tr>`).join("")+`</tbody>`;
+
+  // career luck
+  const lk=[...list].sort((a,b)=>(b.w-b.exp)-(a.w-a.exp)),mx=Math.max(...lk.map(c=>Math.abs(c.w-c.exp)),1);
+  $("cLuck").innerHTML=lk.map(c=>{const v=c.w-c.exp,w=Math.abs(v)/mx*50;return`<div class="brow" data-tip="${esc(`${name(c.id)}: ${c.w} wins, ${f1(c.exp)} expected over ${c.g} games`)}"><div class="nm">${N(c.id)}</div><div class="btrack"><div class="bfill" style="${v>=0?`left:50%`:`left:${50-w}%`};width:${w}%;background:${v>=0?"var(--win)":"var(--loss)"}"></div></div><div class="v ${v>=1?"pos":v<=-1?"neg":""}">${v>0?"+":""}${f1(v)}</div></div>`}).join("")+
+   `<div class="legend"><span>← unlucky</span><span style="margin-left:auto">lucky →</span></div>`;
+
+  // scoring by season
+  const ys=seasons.map(s=>s.y);
+  const ppg={};ys.forEach(y=>{const P=per[y];const arr=Object.values(P.st).map(x=>[x[0],x[3]/(x[1]+x[2])]).sort((a,b)=>b[1]-a[1]);ppg[y]={};arr.forEach(([id,v],i)=>ppg[y][id]=[v,i+1])});
+  $("ppg").innerHTML=`<thead><tr><th>Manager</th>${ys.map(y=>`<th>${y}${per[y].done?"":"*"}</th>`).join("")}</tr></thead><tbody>`+
+   list.map(c=>`<tr><td class="team">${N(c.id)}</td>${ys.map(y=>{const v=ppg[y][c.id];return`<td>${v?`<span style="${v[1]===1?"font-weight:700;color:var(--win)":""}">${f1(v[0])}</span> <small style="color:var(--mute)">${ord(v[1])}</small>`:"–"}</td>`}).join("")}</tr>`).join("")+`</tbody>`;
+
+  // finishes grid
+  const fg=$("fin");fg.style.setProperty("--n",ys.length);
+  fg.innerHTML=`<div class="h"></div>`+ys.map(y=>`<div class="h">${y}${per[y].done?"":" (now)"}</div>`).join("")+list.map(c=>`<div class="tn">${N(c.id)}<small>${esc(handle(c.id))}</small></div>`+ys.map(y=>{
+    const f=c.fin[y],st=per[y].st[c.id];if(f==null)return`<div class="fc na">–</div>`;
+    const rec=`${st[1]}–${st[2]}`;
+    if(f<0)return`<div class="fc cur" data-tip="${esc(`${y}: ${ord(-f)} in the standings so far (${rec})`)}">${ord(-f)}<small>${rec} so far</small></div>`;
+    const cls=f===1?"p1":f===2?"p2":f===3?"p3":f<=6?"po":"";
+    return`<div class="fc ${cls}" data-tip="${esc(`${y}: finished ${ord(f)}, ${rec} in the regular season (${ord(per[y].rank.indexOf(c.id)+1)} in standings)`)}">${ord(f)}<small>${rec}</small></div>`}).join("")).join("");
+
+  // head-to-head
+  const R={};list.forEach(a=>{R[a.id]={};list.forEach(b=>R[a.id][b.id]={w:0,l:0,pf:0,pa:0,po:0})});
+  games.forEach(g=>{const A=R[g.a][g.b],B=R[g.b][g.a];A.pf+=g.pa;A.pa+=g.pb;B.pf+=g.pb;B.pa+=g.pa;if(g.po){A.po++;B.po++}if(g.pa>g.pb){A.w++;B.l++}else if(g.pb>g.pa){A.l++;B.w++}});
+  const hg=$("h2h");hg.style.setProperty("--n",list.length);
+  hg.innerHTML=`<div></div>`+list.map(c=>`<div class="h" title="${N(c.id)}">${N(c.id)}</div>`).join("")+list.map(a=>`<div class="tn" title="${N(a.id)}">${N(a.id)}</div>`+list.map(b=>{
+    if(a.id===b.id)return`<div class="hc self"></div>`;const r=R[a.id][b.id],n=r.w+r.l;if(!n)return`<div class="hc" style="color:var(--mute)">–</div>`;
+    const p=r.w/n,k=Math.round(Math.abs(p-.5)*2*60+12),bg=p>.5?`color-mix(in oklab,var(--win) ${k}%,var(--card))`:p<.5?`color-mix(in oklab,var(--loss) ${k}%,var(--card))`:"var(--line)";
+    return`<div class="hc" style="background:${bg}" data-tip="${esc(`${name(a.id)} vs ${name(b.id)}: ${r.w}–${r.l}${r.po?` (incl. ${r.po} playoff)`:""}, averaging ${f1(r.pf/n)}–${f1(r.pa/n)}`)}">${r.w}–${r.l}</div>`}).join("")).join("");
+  const pairs=[];list.forEach((a,i)=>list.slice(i+1).forEach(b=>{const r=R[a.id][b.id],n=r.w+r.l;if(n)pairs.push({a:a.id,b:b.id,r,n})}));
+  const most=[...pairs].sort((x,y)=>y.n-x.n||Math.abs(x.r.w-x.r.l)-Math.abs(y.r.w-y.r.l))[0];
+  const lop=[...pairs].filter(x=>x.n>=4).sort((x,y)=>Math.abs(y.r.w-y.r.l)/y.n-Math.abs(x.r.w-x.r.l)/x.n||y.n-x.n)[0];
+  const even=[...pairs].filter(x=>x.r.w===x.r.l).sort((x,y)=>y.n-x.n||Math.abs(x.r.pf-x.r.pa)-Math.abs(y.r.pf-y.r.pa))[0];
+  const lead=p=>p.r.w>=p.r.l?[p.a,p.b,p.r.w,p.r.l]:[p.b,p.a,p.r.l,p.r.w];
+  $("rivals").innerHTML=[["Most-played series",most],["Most one-sided series",lop],["Dead even",even]].filter(x=>x[1]).map(([t,p])=>{const[x,y,w,l]=lead(p);return`<div class="card aw"><h3>${t}</h3><b>${w}–${l}</b><p>${N(x)} vs ${N(y)}, ${p.n} games${p.r.po?`, ${p.r.po} in the playoffs`:""}</p></div>`}).join("");
+
+  // record book
+  const sc=games.flatMap(g=>[{id:g.a,p:g.pa,o:g.pb,op:g.b,g},{id:g.b,p:g.pb,o:g.pa,op:g.a,g}]);
+  const top=(arr,f)=>[...arr].sort(f)[0];
+  const hi=top(sc,(a,b)=>b.p-a.p),lo=top(sc,(a,b)=>a.p-b.p),comb=top(games,(a,b)=>(b.pa+b.pb)-(a.pa+a.pb)),blow=top(games,(a,b)=>Math.abs(b.pa-b.pb)-Math.abs(a.pa-a.pb)),close=top(games,(a,b)=>Math.abs(a.pa-a.pb)-Math.abs(b.pa-b.pb));
+  const hl=top(sc.filter(x=>x.p<x.o),(a,b)=>b.p-a.p),lw=top(sc.filter(x=>x.p>x.o),(a,b)=>a.p-b.p),phi=top(sc.filter(x=>x.g.po),(a,b)=>b.p-a.p);
+  const ss=done.flatMap(s=>Object.values(per[s.y].st).map(x=>({y:s.y,id:x[0],w:x[1],l:x[2],pf:x[3],pp:x[5],ap:per[s.y].ap[x[0]]/(s.nw*(per[s.y].N-1))})));
+  const bRec=top(ss,(a,b)=>(b.w-a.w)||(b.pf-a.pf)),wRec=top(ss,(a,b)=>(a.w-b.w)||(a.pf-b.pf)),mPF=top(ss,(a,b)=>b.pf-a.pf),fPF=top(ss,(a,b)=>a.pf-b.pf),bAP=top(ss,(a,b)=>b.ap-a.ap),bench=top(ss,(a,b)=>(b.pp-b.pf)-(a.pp-a.pf)),eff=top(ss,(a,b)=>b.pf/b.pp-a.pf/a.pp);
+  const chron={};[...games].sort((a,b)=>(a.y-b.y)||(a.w-b.w)).forEach(g=>{[[g.a,g.pa>g.pb],[g.b,g.pb>g.pa]].forEach(([id,won])=>(chron[id]=chron[id]||[]).push({won,y:g.y,w:wk(g)}))});
+  const streak=want=>{let best={n:0};Object.entries(chron).forEach(([id,arr])=>{let n=0,st=null;arr.forEach(x=>{if(x.won===want){if(!n)st=x;n++;if(n>best.n)best={n,id,st,en:x}}else n=0})});return best};
+  const ws=streak(true),ls=streak(false);
+  const gm=g=>{const wi=g.pa>=g.pb?g.a:g.b,lo2=wi===g.a?g.b:g.a,hs=Math.max(g.pa,g.pb),ls2=Math.min(g.pa,g.pb);return[`${N(wi)} over ${N(lo2)}`,`${g.y} · ${wk(g)} · ${f2(hs)}–${f2(ls2)}`]};
+  const one=x=>[N(x.id),`${x.g.y} · ${wk(x.g)} vs ${N(x.op)}`];
+  const rows=[
+    ["Highest score",f2(hi.p),...one(hi)],["Lowest score",f2(lo.p),...one(lo)],["Highest playoff score",f2(phi.p),...one(phi)],
+    ["Most points in a loss",f2(hl.p),...one(hl)],["Fewest points in a win",f2(lw.p),...one(lw)],
+    ["Biggest blowout",f2(Math.abs(blow.pa-blow.pb)),...gm(blow)],["Closest game",f2(Math.abs(close.pa-close.pb)),...gm(close)],["Highest-scoring game",f2(comb.pa+comb.pb),...gm(comb)],
+    ["Longest winning streak",ws.n+" games",N(ws.id),`${ws.st.y} ${ws.st.w} to ${ws.en.y} ${ws.en.w}`],["Longest losing streak",ls.n+" games",N(ls.id),`${ls.st.y} ${ls.st.w} to ${ls.en.y} ${ls.en.w}`],
+    ["Best regular season",`${bRec.w}–${bRec.l}`,N(bRec.id),`${bRec.y} · ${f2(bRec.pf)} points`],["Worst regular season",`${wRec.w}–${wRec.l}`,N(wRec.id),`${wRec.y} · ${f2(wRec.pf)} points`],
+    ["Most points in a season",f2(mPF.pf),N(mPF.id),`${mPF.y} · ${mPF.w}–${mPF.l}`],["Fewest points in a season",f2(fPF.pf),N(fPF.id),`${fPF.y} · ${fPF.w}–${fPF.l}`],
+    ["Best all-play season",pct(bAP.ap),N(bAP.id),`${bAP.y} · beat ${Math.round(bAP.ap*100)}% of the league each week`],
+    ["Most points left on the bench",f1(bench.pp-bench.pf),N(bench.id),`${bench.y} season`],["Best lineup setter",(eff.pf/eff.pp*100).toFixed(1)+"%",N(eff.id),`${eff.y} · share of best-possible points actually started`]
+  ];
+  $("recbook").innerHTML=`<thead><tr><th>Record</th><th>Mark</th><th>Holder</th><th>When</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")+`</tbody>`;
+
+  // playoff history
+  $("pHist").innerHTML=[...done].reverse().map(s=>{
+    const g=(f)=>s.po.filter(f).map(([r,wi,lo,pw,pl])=>`<div class="g"><span class="wn">${N(wi)}</span><b class="wn">${f2(pw)}</b><span>${N(lo)}</span><b>${f2(pl)}</b></div>`).join("");
+    const r1=new Set(s.po.filter(p=>p[0]===1).flatMap(p=>[p[1],p[2]])),byes=[...new Set(s.po.filter(p=>p[0]===2&&!p[5]).flatMap(p=>[p[1],p[2]]))].filter(id=>!r1.has(id));
+    return`<div class="card pbox"><h3>${s.y}</h3><div class="rd">Final</div>${g(p=>p[5]===1)}<div class="rd">Semifinals</div>${g(p=>p[0]===2&&!p[5])}<div class="rd">Quarterfinals${byes.length?` · byes: ${byes.map(N).join(", ")}`:""}</div>${g(p=>p[0]===1)}<div class="rd">3rd-place game</div>${g(p=>p[5]===3)}<div class="rd">5th-place game</div>${g(p=>p[5]===5)}</div>`}).join("");
+}
+$("incCur").addEventListener("change",()=>LAST&&renderHist(LAST));
+
+// ---------- player records (static snapshot computed from Sleeper box scores) ----------
+const PL=__PLAYERS__;
+function renderPlayers(name,list){
+  const N=id=>esc(name(id)),wk=x=>`${x.y} · ${x.po?(x.lab||"Playoffs"):"Week "+x.w}`;
+  const pl=x=>`${esc(x.p)} <small style="color:var(--mute)">${esc(x.pos)}</small>`;
+  const tb=(id,head,rows)=>$(id).innerHTML=`<thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody>`;
+  const m=PL.meta;
+  $("plFoot").textContent=`Player and trade records come from Sleeper's box scores and transactions, as a snapshot through ${m.through}. They update when the page is rebuilt.`;
+  $("plSub").textContent=`${m.starts.toLocaleString()} starts by ${m.players} different players across ${m.games} games, from Sleeper's box scores (2022 through ${m.through}). Regular season plus winners-bracket playoff games.`;
+  const t=PL.topStarts[0],b=PL.topBench[0],w=PL.worstStarts[0],ml=PL.leftMost[0];
+  $("plKpi").innerHTML=[
+    ["Best start ever",f2(t.pts),`${t.p} (${t.pos}) for ${name(t.own)}, ${wk(t)}`],
+    ["Best game on the bench",f2(b.pts),`${b.p} (${b.pos}), benched by ${name(b.own)}, ${wk(b)}`],
+    ["Worst start ever",f2(w.pts),`${w.p} (${w.pos}) for ${name(w.own)}, ${wk(w)}`],
+    ["Most points left on the bench in a game",f2(ml.left),`${name(ml.own)}, ${wk(ml)} (${ml.won?"won anyway":"lost"})`]
+  ].map(([h,v,p])=>`<div class="card aw"><h3>${esc(h)}</h3><b>${esc(v)}</b><p>${esc(p)}</p></div>`).join("");
+  tb("plTop",["Player","Pts","Manager","When"],PL.topStarts.map(x=>`<tr><td>${pl(x)}</td><td>${f2(x.pts)}</td><td>${N(x.own)}</td><td>${wk(x)} vs ${N(x.opp)}</td></tr>`));
+  $("plPos").innerHTML=["QB","RB","WR","TE"].map(q=>{const x=PL.posBest[q];return`<div class="card aw"><h3>${q}</h3><b>${f2(x.pts)}</b><p>${esc(x.p)}, ${N(x.own)}</p><p style="color:var(--mute)">${wk(x)}</p></div>`}).join("");
+  tb("plMis",["Benched","Pts","Started instead","Pts","Gap","Manager","When","Result"],PL.benchMistakes.map(x=>`<tr><td>${pl(x)}</td><td>${f2(x.pts)}</td><td>${esc(x.inst)} <small style="color:var(--mute)">${esc(x.ipos)}</small></td><td style="font:inherit;text-align:right">${f2(x.ipts)}</td><td class="neg">${f2(x.gap)}</td><td>${N(x.own)}</td><td>${wk(x)} vs ${N(x.opp)}</td><td>${x.won?`<span class="tag pos">Won</span>`:`<span class="tag neg">Lost</span>`}</td></tr>`));
+  tb("plLoss",["Manager","Scored","Best possible","Opponent scored","When"],PL.lineupLosses.map(x=>`<tr><td>${N(x.own)}</td><td>${f2(x.pts)}</td><td style="font:inherit;text-align:left">${f2(x.opt)} <small class="neg">(+${f2(x.opt-x.pts)})</small></td><td style="text-align:left">${f2(x.opts)}</td><td>${wk(x)} vs ${N(x.opp)}</td></tr>`));
+  tb("plLet",["Player","Pts","Season avg","Manager","When"],PL.letdowns.map(x=>`<tr><td>${pl(x)}</td><td>${f2(x.pts)}</td><td>${f2(x.avg)}</td><td>${N(x.own)}</td><td>${wk(x)}</td></tr>`));
+  tb("plWorst",["Player","Pts","Manager","When"],PL.worstStarts.map(x=>`<tr><td>${pl(x)}</td><td>${f2(x.pts)}</td><td>${N(x.own)}</td><td>${wk(x)}</td></tr>`));
+  const co=Object.entries(PL.coach).sort((a,b)=>b[1].eff-a[1].eff);
+  tb("plCoach",["#","Manager","Games","Lineup %","Pts left/game","Losses on lineup","…in playoffs","Zeros started","Perfect lineups"],co.map(([id,c],i)=>`<tr><td>${i+1}</td><td class="team">${N(id)}</td><td>${c.g}</td><td>${(c.eff*100).toFixed(1)}%</td><td>${f1(c.left)}</td><td>${c.lost}</td><td>${c.polost||"–"}</td><td>${c.zeros}</td><td>${c.perfect}</td></tr>`));
+  tb("plLead",["#","Player","Total pts","Starts","Avg","Best game","Managers","Most for"],PL.leaders.map((x,i)=>`<tr><td>${i+1}</td><td class="team">${pl(x)}</td><td>${f2(x.pts)}</td><td>${x.n}</td><td>${f1(x.avg)}</td><td>${f1(x.best)}</td><td>${x.mgrs}</td><td style="text-align:left">${N(x.top)}</td></tr>`));
+  $("plFr").innerHTML=list.filter(c=>PL.franchise[c.id]).map(c=>`<div class="card pbox"><h3 style="font-size:20px">${N(c.id)}</h3>${PL.franchise[c.id].map(x=>`<div class="g"><span>${pl(x)}<br><small style="color:var(--mute)">${x.n} starts</small></span><b>${f1(x.pts)}</b></div>`).join("")}</div>`).join("");
+  tb("plSea",["Player","Pts","Manager","Season"],PL.bestSeasons.map(x=>`<tr><td>${pl(x)}</td><td>${f2(x.pts)}</td><td>${N(x.own)}</td><td>${x.y} · ${x.n} starts</td></tr>`));
+  $("plHero").innerHTML=`<thead><tr><th>Player</th><th>Mark</th><th>Detail</th></tr></thead><tbody>`+
+    PL.playoffHeroes.map(x=>`<tr><td>${pl(x)}</td><td>${f1(x.pts)}</td><td>playoff points, mostly for ${N(x.own)}</td></tr>`).join("")+
+    PL.journeymen.slice(0,4).map(x=>`<tr><td>${pl(x)}</td><td>${x.mgrs} mgrs</td><td>${x.n} starts, ${f1(x.pts)} pts for ${x.mgrs} different managers</td></tr>`).join("")+`</tbody>`;
+}
+
+// ---------- trades (static snapshot) ----------
+const TR=__TRADES__;
+let TRINIT=false;
+function renderTrades(name,list){
+  const N=id=>id?esc(name(id)):"–",T=TR.trades,byN=n=>T[n-1];
+  const asset=(s)=>[...s.players.map(p=>`<div class="a"><span>${esc(p.p)} <small style="color:var(--mute)">${esc(p.pos)}</small></span><span>${f1(p.pts)}</span></div>`),
+    ...s.picks.map(k=>`<div class="a"><span>${esc(k.label)} pick${k.orig&&k.orig!==k.frm?` <small style="color:var(--mute)">(${N(k.orig)}'s)</small>`:""}<br><small style="color:var(--mute)">${k.player?(k.moved?`became ${esc(k.player)}, traded on before the draft`:`→ ${esc(k.player)}`):k.future?"not yet drafted":"no pick record"}</small></span><span>${k.player&&!k.moved?f1(k.pts):"–"}</span></div>`),
+    ...(s.faab?[`<div class="a"><span>$${s.faab} FAAB</span><span></span></div>`]:[])].join("")||`<div class="a"><span style="color:var(--mute)">Nothing listed</span><span></span></div>`;
+  const card=t=>`<div class="card trade"><div class="top"><b>${t.y} · ${esc(t.when)}</b><span>${esc(t.date)} · trade #${t.n}${t.open?` · <span class="tag">Still playing out</span>`:""}</span></div><div class="sides">${t.sides.map(s=>`<div class="side ${s.own===t.win&&t.diff>0?"win":""}"><h4>${N(s.own)} got<span>${f1(s.pts)} pts</span></h4>${asset(s)}</div>`).join("")}</div>${t.sides.length?`<p style="margin:10px 0 0;font-size:14px;color:var(--mute)">${t.diff>0?`${N(t.win)} came out ahead by <b style="color:var(--ink)">${f1(t.diff)}</b> points`:"Dead even"}</p>`:""}</div>`;
+  const yrs=Object.keys(TR.bySeason).sort();
+  $("trSub").textContent=`${T.length} trades since 2022 · ${TR.playersMoved} players and ${TR.picksMoved} draft picks changed hands · ${yrs.map(y=>`${TR.bySeason[y]} in ${y}`).join(", ")}${yrs.includes("2026")?" so far":""}.`;
+  const lop=byN(TR.lopsided[0]),bal=byN(TR.balanced[0]),mt=TR.mostTraded[0],ba=TR.bestAcq[0];
+  $("trKpi").innerHTML=[
+    ["Most lopsided trade",f1(lop.diff)+" pts",`${name(lop.win)} won trade #${lop.n} (${lop.y})`],
+    ["Fairest trade",f1(bal.diff)+" pts",`Trade #${bal.n} (${bal.y}): ${bal.sides.map(s=>name(s.own)).join(" & ")}`],
+    ["Most-traded player",mt.k+" trades",`${mt.p} (${mt.pos})`],
+    ["Best single pickup",f1(ba.pts)+" pts",`${ba.p} for ${name(ba.own)}`]
+  ].map(([h,v,p])=>`<div class="card aw"><h3>${esc(h)}</h3><b>${esc(v)}</b><p>${esc(p)}</p></div>`).join("");
+  $("trLop").innerHTML=TR.lopsided.map(n=>card(byN(n))).join("");
+  $("trBal").innerHTML=TR.balanced.map(n=>card(byN(n))).join("");
+  $("trBig").innerHTML=TR.blockbusters.slice(0,2).map(n=>card(byN(n))).join("");
+  const mg=Object.entries(TR.managers).sort((a,b)=>b[1].net-a[1].net);
+  $("trMgr").innerHTML=`<thead><tr><th>#</th><th>Manager</th><th>Trades</th><th>Trade record</th><th>Net pts</th><th>Players in / out</th><th>Picks in / out</th><th style="text-align:left">Favorite partner</th></tr></thead><tbody>`+
+    mg.map(([id,m],i)=>`<tr><td>${i+1}</td><td class="team">${N(id)}</td><td>${m.n}</td><td>${m.w}–${m.l}${m.open?` <small style="color:var(--mute)">(${m.open} open)</small>`:""}</td><td class="${m.net>=0?"pos":"neg"}">${m.net>0?"+":""}${f1(m.net)}</td><td>${m.plin} / ${m.plout}</td><td>${m.pin} / ${m.pout}</td><td style="text-align:left">${m.partner?`${N(m.partner[0])} (${m.partner[1]})`:"–"}</td></tr>`).join("")+`</tbody>`;
+  $("trMost").innerHTML=TR.mostTraded.slice(0,6).map(x=>`<div class="row"><b>${esc(x.p)}</b> <small style="color:var(--mute)">${esc(x.pos)} · traded ${x.k} times</small><p>${[N(x.path[0].frm),...x.path.map(s=>`${N(s.to)} <small>(${s.y})</small>`)].join(" → ")}</p></div>`).join("");
+  const phases=["Offseason","Weeks 1–4","Weeks 5–8","Weeks 9–12","Weeks 13+"],mx=Math.max(...Object.values(TR.bySeason),...Object.values(TR.byPhase));
+  const bar=(l,v)=>`<div class="brow" style="grid-template-columns:minmax(0,100px) minmax(0,1fr) 40px"><div class="nm">${esc(l)}</div><div style="position:relative;height:18px"><div style="position:absolute;left:0;top:2px;height:14px;border-radius:3px;width:${v/mx*100}%;background:var(--turf2)"></div></div><div class="v">${v}</div></div>`;
+  $("trWhen").innerHTML=yrs.map(y=>bar(y+(y==="2026"?"*":""),TR.bySeason[y])).join("")+`<div style="height:10px"></div>`+phases.map(p=>bar(p,TR.byPhase[p]||0)).join("");
+  $("trPairs").innerHTML=`<thead><tr><th>Partners</th><th>Trades</th></tr></thead><tbody>`+TR.pairs.map(([a,b,c])=>`<tr><td>${N(a)} & ${N(b)}</td><td>${c}</td></tr>`).join("")+`</tbody>`;
+  $("trAcq").innerHTML=`<thead><tr><th>Player / pick</th><th>Pts</th><th>Team</th><th>Trade</th></tr></thead><tbody>`+TR.bestAcq.map(a=>`<tr><td>${esc(a.p)} <small style="color:var(--mute)">${esc(a.pos)}</small></td><td>${f1(a.pts)}</td><td>${N(a.own)}</td><td>#${a.n} · ${a.y} · ${a.st} starts</td></tr>`).join("")+`</tbody>`;
+  $("trTitle").innerHTML=`<thead><tr><th>Player</th><th>Final pts</th><th>Champion</th><th>Acquired</th></tr></thead><tbody>`+TR.titleTrades.map(x=>`<tr><td>${esc(x.p)}</td><td>${f1(x.pts)}</td><td>${N(x.own)} · ${x.y}</td><td>trade #${x.via} (${x.ty}) from ${N(x.frm)}</td></tr>`).join("")+`</tbody>`;
+  $("trBoom").innerHTML=TR.boomerangs.length?`<thead><tr><th>Player</th><th>Manager</th><th>Traded away</th><th>Got back</th></tr></thead><tbody>`+TR.boomerangs.map(x=>`<tr><td>${esc(x.p)} <small style="color:var(--mute)">${esc(x.pos)}</small></td><td style="font:inherit;text-align:left">${N(x.own)}</td><td>${x.out}</td><td>${x.back}</td></tr>`).join("")+`</tbody>`:`<tbody><tr><td>No boomerangs yet.</td></tr></tbody>`;
+  // log with filters
+  if(!TRINIT){TRINIT=true;
+    const ids=[...new Set(T.flatMap(t=>t.sides.map(s=>s.own)))].sort((a,b)=>name(a).localeCompare(name(b)));
+    $("fMgr").innerHTML=`<option value="">All managers</option>`+ids.map(id=>`<option value="${esc(id)}">${N(id)}</option>`).join("");
+    $("fYr").innerHTML=`<option value="">All seasons</option>`+yrs.map(y=>`<option>${y}</option>`).join("");
+    ["fMgr","fYr","fSort"].forEach(id=>$(id).addEventListener("change",drawLog));}
+  function drawLog(){const m=$("fMgr").value,y=$("fYr").value,so=$("fSort").value;
+    let L=T.filter(t=>(!m||t.sides.some(s=>s.own===m))&&(!y||t.y===y));
+    L=so==="old"?L:so==="gap"?[...L].sort((a,b)=>b.diff-a.diff):[...L].reverse();
+    $("fCount").textContent=`${L.length} trade${L.length===1?"":"s"}`;$("trLog").innerHTML=L.map(card).join("")}
+  drawLog();
+}
+
+// tooltip
+const tip=$("tip");
+document.addEventListener("pointerover",e=>{const el=e.target.closest("[data-tip]");if(!el){tip.style.opacity=0;return}tip.textContent=el.dataset.tip;tip.style.opacity=1});
+document.addEventListener("pointermove",e=>{const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+12)+"px";tip.style.top=(e.clientY+14)+"px"});
+
+render(model(SNAP));
+
+// live refresh: works when hosted on your own site; inside Claude the page keeps the snapshot above
+async function refresh(){
+  try{
+    const B="https://api.sleeper.app/v1",j=u=>fetch(B+u).then(r=>{if(!r.ok)throw 0;return r.json()});
+    const [st,lg,rs,us]=await Promise.all([j("/state/nfl"),j(`/league/${LEAGUE_ID}`),j(`/league/${LEAGUE_ID}/rosters`),j(`/league/${LEAGUE_ID}/users`)]);
+    const regEnd=(lg.settings.playoff_week_start||15)-1,last=Math.min(st.week||regEnd,regEnd);
+    const wk={};const all=await Promise.all([...Array(last).keys()].map(i=>j(`/league/${LEAGUE_ID}/matchups/${i+1}`)));
+    all.forEach((a,i)=>wk[i+1]=a.filter(x=>x.matchup_id!=null).map(x=>[x.roster_id,x.matchup_id,x.points||0]));
+    const n=(a,b)=>(a||0)+(b||0)/100;
+    render(model({league:{name:lg.name,season:lg.season,teams:lg.total_rosters,playoffStart:lg.settings.playoff_week_start||15,playoffTeams:lg.settings.playoff_teams||6},
+      users:us.map(u=>({id:u.user_id,name:u.display_name,team:(u.metadata&&u.metadata.team_name)||""})),
+      rosters:rs.map(r=>({r:r.roster_id,owner:r.owner_id,w:r.settings.wins,l:r.settings.losses,t:r.settings.ties,pf:n(r.settings.fpts,r.settings.fpts_decimal),pa:n(r.settings.fpts_against,r.settings.fpts_against_decimal),pp:n(r.settings.ppts,r.settings.ppts_decimal)})),
+      weeks:wk,stateWeek:st.week,asOf:new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"})+" (live)"}));
+  }catch(e){/* offline or blocked: snapshot stays */}
+}
+refresh();
+}
+</script>
+</body>
+</html>
