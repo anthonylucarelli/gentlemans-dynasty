@@ -137,6 +137,11 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
 .updated{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;background:rgba(255,255,255,.12);border-radius:99px;padding:5px 12px;margin:0 0 14px}
 .updated i{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
 .fig{position:relative}#pwSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fold>summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 18px;border-radius:99px;background:var(--card);border:1px solid var(--line);font:600 16px "Source Sans 3",sans-serif;cursor:pointer;list-style:none;margin-bottom:6px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.fold[open]>summary::before{transform:rotate(45deg)}
+.fold>summary:hover{border-color:var(--gold)}.fold>summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .chips button{font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
@@ -427,6 +432,8 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
 
 <section class="band" style="padding-top:0" id="trade-log"><div class="wrap">
   <h2>Every trade</h2>
+  <details class="fold" id="logBox">
+  <summary><span id="logSum">Show every trade</span></summary>
   <div class="filters">
     <label>Manager <select id="fMgr"></select></label>
     <label>Season <select id="fYr"></select></label>
@@ -434,6 +441,7 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
     <span id="fCount" style="color:var(--mute)"></span>
   </div>
   <div class="tlist" id="trLog"></div>
+  </details>
 </div></section>
 
 <section class="band era" id="drafts"><div class="wrap">
@@ -919,7 +927,12 @@ function renderTrades(name,list){
     const ids=[...new Set(T.flatMap(t=>t.sides.map(s=>s.own)))].sort((a,b)=>name(a).localeCompare(name(b)));
     $("fMgr").innerHTML=`<option value="">All managers</option>`+ids.map(id=>`<option value="${esc(id)}">${N(id)}</option>`).join("");
     $("fYr").innerHTML=`<option value="">All seasons</option>`+yrs.map(y=>`<option>${y}</option>`).join("");
-    ["fMgr","fYr","fSort"].forEach(id=>$(id).addEventListener("change",drawLog));}
+    ["fMgr","fYr","fSort"].forEach(id=>$(id).addEventListener("change",drawLog));
+    const box=$("logBox"),sum=()=>$("logSum").textContent=box.open?"Hide trades":`Show all ${T.length} trades`;
+    box.addEventListener("toggle",sum);sum();
+    const openIfLinked=()=>{if(location.hash==="#trade-log"){box.open=true}};
+    addEventListener("hashchange",openIfLinked);openIfLinked();
+    document.querySelectorAll('a[href="#trade-log"]').forEach(a=>a.addEventListener("click",()=>{box.open=true}));}
   function drawLog(){const m=$("fMgr").value,y=$("fYr").value,so=$("fSort").value;
     let L=T.filter(t=>(!m||t.sides.some(s=>s.own===m))&&(!y||t.y===y));
     L=so==="old"?L:so==="gap"?[...L].sort((a,b)=>b.diff-a.diff):[...L].reverse();
