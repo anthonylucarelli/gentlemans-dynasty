@@ -8,14 +8,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a Sunday sports section for ten friends: confident, a little cheeky, numbers first.
-   IDEA: the league's own broadsheet: a turf-green masthead, a box-score grid, an awards column.
+   IDEA: the league's own broadsheet: a deep steel blue masthead with a battle-red rule, a box-score grid, an awards column.
    PICTURE: the season heat grid, every team's score every week, wins marked, in the first screen.
-   COLOUR and TYPE: turf green on newsprint white, gold accent for the playoff line; Oswald + Source Sans 3.
+   COLOUR and TYPE: loosely Houston-inspired: deep steel blue, battle red accent, liberty white; Oswald + Source Sans 3.
    LAYOUT: masthead band with key figures, heat grid, standings, luck chart and awards, live week, footer. */
 :root{color-scheme:light dark;
---bg:light-dark(#fbfaf6,#0e1310);--card:light-dark(#ffffff,#151c17);--ink:light-dark(#141816,#eef2ec);--mute:light-dark(#5d665f,#a3ada5);
---line:light-dark(#e3e2da,#26302a);--turf:light-dark(#1b5a37,#14432a);--turf2:light-dark(#2f7d4f,#3f9d66);--gold:light-dark(#c98f0c,#e8b53a);
---win:light-dark(#1b5a37,#7fd3a0);--loss:light-dark(#a23a2a,#f0957f)}
+--bg:light-dark(#f6f7f9,#06141d);--card:light-dark(#ffffff,#0b2130);--ink:light-dark(#0b1a24,#eef3f7);--mute:light-dark(#566472,#9fb1c1);
+--line:light-dark(#dde3ea,#1c3447);--turf:light-dark(#03202f,#03202f);--turf2:light-dark(#2a5f8c,#6fa6d6);--gold:light-dark(#a71930,#e0485e);
+--win:light-dark(#21598a,#7fb6e6);--loss:light-dark(#a71930,#f08a98)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -24,7 +24,7 @@ h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
-.mast{background:var(--turf);color:#f4f7f2;padding-bottom:clamp(22px,3vw,36px)}
+.mast{background:var(--turf);color:#f5f7fa;border-bottom:5px solid #a71930;padding-bottom:clamp(22px,3vw,36px)}
 .mast .kick{font-family:Oswald,sans-serif;font-weight:500;font-size:15px;opacity:.85;margin-bottom:10px}
 .mast h1{font-size:clamp(34px,5vw,52px);max-width:22ch}
 .mast .sub{margin:12px 0 0;opacity:.85}
@@ -78,7 +78,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 nav.links{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav.links .wrap{display:flex;gap:4px 18px;padding:10px max(5vw,16px);overflow-x:auto;font:500 15px Oswald,sans-serif}
 nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.links a:hover{color:var(--turf2)}
-.era{background:var(--turf);color:#f4f7f2}
+.era{background:var(--turf);color:#f5f7fa;border-top:5px solid #a71930}
 .era h2{font-size:clamp(32px,4vw,46px)}.era p{margin:8px 0 0;opacity:.85;max-width:70ch}
 .toggle{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font-weight:600;min-height:44px;cursor:pointer}
 .toggle input{width:20px;height:20px;accent-color:var(--gold)}
@@ -96,7 +96,7 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
 .fc{border-radius:4px;text-align:center;padding:7px 2px;font:600 18px/1.1 Oswald,sans-serif;background:var(--card);border:1px solid var(--line)}
 .fc small{display:block;font:400 13px "Source Sans 3",sans-serif;color:inherit;opacity:.8;margin-top:2px}
 .fc.p1{background:#e9b949;color:#2a1d00;border-color:transparent}.fc.p2{background:#cfd4da;color:#1b1f24;border-color:transparent}.fc.p3{background:#d6a275;color:#2b1607;border-color:transparent}
-.fc.po{background:light-dark(#e3f0e7,#1d3326)}.fc.na{background:transparent;border-style:dashed;color:var(--mute);font-weight:400}.fc.cur{font-style:italic}
+.fc.po{background:light-dark(#e1ebf5,#13304a)}.fc.na{background:transparent;border-style:dashed;color:var(--mute);font-weight:400}.fc.cur{font-style:italic}
 .h2h{display:grid;grid-template-columns:minmax(0,150px) repeat(var(--n),minmax(54px,1fr));gap:2px;min-width:calc(150px + var(--n)*56px)}
 .h2h .h{font:600 12px Oswald,sans-serif;color:var(--mute);text-align:center;padding:4px 2px;writing-mode:vertical-rl;transform:rotate(180deg);height:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-self:center}
 .h2h .tn{font-weight:600;font-size:14px;padding:7px 8px 7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -121,8 +121,8 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
 .trade .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:14px;color:var(--mute);margin-bottom:10px}
 .trade .top b{color:var(--ink);font:600 16px Oswald,sans-serif}
 .sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
-.side{border-radius:6px;padding:10px 12px;background:light-dark(#f4f3ee,#1b231e)}
-.side.win{background:light-dark(#e3f0e7,#1d3326);box-shadow:inset 3px 0 0 var(--win)}
+.side{border-radius:6px;padding:10px 12px;background:light-dark(#f1f3f6,#102838)}
+.side.win{background:light-dark(#e1ebf5,#13304a);box-shadow:inset 3px 0 0 var(--win)}
 .side h4{margin:0 0 6px;font:600 16px/1.2 Oswald,sans-serif;display:flex;justify-content:space-between;gap:8px}
 .side h4 span{font-variant-numeric:tabular-nums;white-space:nowrap}
 .side .a{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:2px 0}
@@ -155,14 +155,14 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
 
 <section class="band" id="this-season"><div class="wrap">
   <h2>Every score, every week</h2>
-  <p class="lede">Darker green means more points. A dot marks a win. Teams are in standings order.</p>
+  <p class="lede">Darker blue means more points. A dot marks a win. Teams are in standings order.</p>
   <div class="scroll"><div class="grid" id="heat"></div></div>
   <div class="legend" id="heatLegend"></div>
 </div></section>
 
 <section class="band" style="padding-top:0" id="season-standings"><div class="wrap">
   <h2>Standings</h2>
-  <p class="lede">The gold line is the playoff cut. <b>All-play</b> is the record a team would have if it played everyone every week. <b>Bench pts</b> are points left on the bench (best possible lineup minus actual).</p>
+  <p class="lede">The red line is the playoff cut. <b>All-play</b> is the record a team would have if it played everyone every week. <b>Bench pts</b> are points left on the bench (best possible lineup minus actual).</p>
   <div class="card scroll"><table id="standings"></table></div>
 </div></section>
 
@@ -218,13 +218,13 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
 
 <section class="band" style="padding-top:0" id="finishes"><div class="wrap">
   <h2>Where everyone finished</h2>
-  <p class="lede">Final place each season, from the playoff bracket for the top 6 and from the standings for the rest. Gold, silver and bronze for the podium; green for other playoff teams.</p>
+  <p class="lede">Final place each season, from the playoff bracket for the top 6 and from the standings for the rest. Gold, silver and bronze for the podium; blue for other playoff teams.</p>
   <div class="scroll"><div class="fin" id="fin"></div></div>
 </div></section>
 
 <section class="band" style="padding-top:0" id="head-to-head"><div class="wrap">
   <h2>Head-to-head</h2>
-  <p class="lede">Read across: each row's record against each column, regular season and playoffs combined. Green means the row manager leads the series, red means they trail.</p>
+  <p class="lede">Read across: each row's record against each column, regular season and playoffs combined. Blue means the row manager leads the series, red means they trail.</p>
   <div class="scroll"><div class="h2h" id="h2h"></div></div>
   <div class="rivals" id="rivals"></div>
 </div></section>
@@ -463,8 +463,8 @@ function render(M){
 
   // heat grid
   const all=teams.flatMap(t=>t.scores.filter(x=>x!=null)),mn=Math.min(...all),mx=Math.max(...all);
-  const ramp=["#e6f2ea","#b9dcc5","#86c19d","#4f9d6f","#2a7a4b","#0f4d2c"];
-  const col=p=>{const i=Math.min(5,Math.floor((p-mn)/(mx-mn+1e-9)*6));return[ramp[i],i>=3?"#fff":"#13261b"]};
+  const ramp=["#e4ecf4","#bcd0e4","#8bb0d2","#5584b2","#2b5b88","#0b2f4a"];
+  const col=p=>{const i=Math.min(5,Math.floor((p-mn)/(mx-mn+1e-9)*6));return[ramp[i],i>=3?"#fff":"#0b1a24"]};
   const wks=[...Array(done).keys()].map(i=>i+1);const cols=live?[...wks,live]:wks;
   const g=$("heat");g.style.setProperty("--n",cols.length);
   let h=`<div class="h"></div>`+cols.map(w=>`<div class="h">${w===live?"Wk "+w+"*":"Wk "+w}</div>`).join("");
