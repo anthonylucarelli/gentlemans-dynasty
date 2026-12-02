@@ -124,5 +124,24 @@ for y in CFG["past"]:
     tb.append(dict(y=y,banner=(L.get("metadata") or {}).get("trophy_loser_banner_text"),last=last["adv"],ninth=last["safe"],games=games,
                    place={**{g["adv"]:10 for g in games if g["p"]==1},**{g["safe"]:9 for g in games if g["p"]==1},**{g["adv"]:8 for g in games if g["p"]==3},**{g["safe"]:7 for g in games if g["p"]==3}}))
 O["toilet"]=tb
+# ---------------- championship rings ----------------
+# every player on the 1st/2nd/3rd-place roster in the final week (starters, bench, IR and taxi) gets the finish
+rings={};fmvp=[]
+for y in CFG["past"]:
+    own=ownmap(y);L=json.load(open(f"raw/{y}/league.json"));reg=L["settings"]["playoff_week_start"]-1
+    W=json.load(open(f"raw/{y}/winners.json"));f=[b for b in W if b.get("p")==1][0];th=[b for b in W if b.get("p")==3]
+    plc={f["w"]:1,f["l"]:2}
+    if th:plc[th[0]["w"]]=3
+    fm=json.load(open(f"raw/{y}/m{reg+f['r']}.json"));opts=next((t.get("points") or 0) for t in fm if t["roster_id"]==f["l"])
+    for t in fm:
+        k=plc.get(t["roster_id"])
+        if not k:continue
+        o=own[t["roster_id"]]
+        for pid in t.get("players") or []:
+            r=rings.setdefault(pid,dict(p=nm(pid),pos=ps(pid),r=[]));r["r"].append([y,k,o])
+        if k==1:
+            sp=t.get("starters_points") or [];best=max((x,pid) for x,pid in zip(sp,t.get("starters") or []) if pid and pid!="0")
+            fmvp.append(dict(y=y,pid=best[1],p=nm(best[1]),pos=ps(best[1]),pts=round(best[0],2),o=o,tot=round(t.get("points") or 0,2),opp=own[f["l"]],oppts=round(opts,2)))
+O["rings"]=dict(players=rings,mvp=fmvp)
 json.dump(O,open("data/extras.json","w"),separators=(",",":"))
 print(len(json.dumps(O,separators=(",",":"))))

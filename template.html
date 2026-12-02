@@ -97,6 +97,8 @@ nav.links a{flex:none;color:var(--ink);text-decoration:none;padding:6px 0}nav.li
 .fc{border-radius:4px;text-align:center;padding:7px 2px;font:600 18px/1.1 Oswald,sans-serif;background:var(--card);border:1px solid var(--line)}
 .fc small{display:block;font:400 13px "Source Sans 3",sans-serif;color:inherit;opacity:.8;margin-top:2px}
 .fc.p1{background:#e9b949;color:#2a1d00;border-color:transparent}.fc.p2{background:#cfd4da;color:#1b1f24;border-color:transparent}.fc.p3{background:#d6a275;color:#2b1607;border-color:transparent}
+.ring{display:inline-block;padding:2px 9px;border-radius:999px;font:600 13px/1.5 "Source Sans 3",sans-serif;margin:2px 4px 2px 0;white-space:nowrap}.ring.r1{background:#e9b949;color:#2a1d00}.ring.r2{background:#cfd4da;color:#1b1f24}.ring.r3{background:#d6a275;color:#2b1607}.ring.mvp{background:var(--turf);color:#fff}
+.rscroll{max-height:560px;overflow:auto}.rscroll thead th{position:sticky;top:0;background:var(--card);z-index:1}
 .fc.po{background:light-dark(#e1ebf5,#13304a)}.fc.na{background:transparent;border-style:dashed;color:var(--mute);font-weight:400}.fc.cur{font-style:italic}
 .h2h{display:grid;grid-template-columns:minmax(0,150px) repeat(var(--n),minmax(54px,1fr));gap:2px;min-width:calc(150px + var(--n)*56px)}
 .h2h .h{font:600 12px Oswald,sans-serif;color:var(--mute);text-align:center;padding:4px 2px;writing-mode:vertical-rl;transform:rotate(180deg);height:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-self:center}
@@ -268,7 +270,7 @@ tr.flashrow td{animation:flashrow 2.4s ease-out}@keyframes flashrow{0%,30%{backg
   <div class="kpis" id="kpis"></div>
 </div></header>
 <nav class="links" aria-label="Sections"><div class="wrap">
-  <a href="#this-season">This season</a><a href="#season-standings">Standings</a><a href="#power">Power rankings</a><a href="#dynasty">Dynasty window</a><a href="#all-time">All-time</a><a href="#champions">Champions</a><a href="#managers">Managers</a><a href="#finishes">Finishes</a><a href="#head-to-head">Head-to-head</a><a href="#records">Record book</a><a href="#playoffs">Playoffs</a><a href="#toilet">Toilet bowl</a><a href="#lookup">Player lookup</a><a href="#players">Players</a><a href="#bench">Bench regret</a><a href="#trades">Trades</a><a href="#trade-log">Every trade</a><a href="#drafts">Drafts</a><a href="#picks">Pick tracker</a><a href="#waivers">Waivers</a><span class="navsp"></span><button type="button" class="navbtn" id="foldAll">Collapse all</button><button type="button" class="navbtn" id="openAll">Expand all</button>
+  <a href="#this-season">This season</a><a href="#season-standings">Standings</a><a href="#power">Power rankings</a><a href="#dynasty">Dynasty window</a><a href="#all-time">All-time</a><a href="#champions">Champions</a><a href="#managers">Managers</a><a href="#finishes">Finishes</a><a href="#head-to-head">Head-to-head</a><a href="#records">Record book</a><a href="#playoffs">Playoffs</a><a href="#toilet">Toilet bowl</a><a href="#lookup">Player lookup</a><a href="#players">Players</a><a href="#rings">Rings</a><a href="#bench">Bench regret</a><a href="#trades">Trades</a><a href="#trade-log">Every trade</a><a href="#drafts">Drafts</a><a href="#picks">Pick tracker</a><a href="#waivers">Waivers</a><span class="navsp"></span><button type="button" class="navbtn" id="foldAll">Collapse all</button><button type="button" class="navbtn" id="openAll">Expand all</button>
 </div></nav>
 
 <section class="band" id="this-season"><div class="wrap">
@@ -469,6 +471,14 @@ tr.flashrow td{animation:flashrow 2.4s ease-out}@keyframes flashrow{0%,30%{backg
     <p class="lede">Most total playoff points as a starter, and players started by the most different managers.</p>
     <div class="card scroll"><table class="rec" id="plHero"></table></div>
   </div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="rings"><div class="wrap">
+  <h2>Championship rings</h2>
+  <p class="lede">Every player who was on a team that finished 1st, 2nd or 3rd. Anyone on the roster for the final week counts, including bench, IR and taxi players.</p>
+  <h3 style="font-size:22px;margin:0 0 10px">Finals MVPs</h3>
+  <div class="awards" id="rgMvp" style="margin-bottom:18px"></div>
+  <div class="card scroll rscroll"><table id="rgTable"></table></div>
 </div></section>
 
 <section class="band era" id="trades"><div class="wrap">
@@ -1020,6 +1030,13 @@ function renderExtras(name,list){
     const gm=g=>`<div class="g"><span>${N(g.safe)}</span><b>${f2(g.sp)}</b><span class="neg" style="font-weight:700">${N(g.adv)}</span><b class="neg">${f2(g.ap)}</b></div>`;
     return`<div class="card pbox"><h3>${s.y}</h3>${s.banner?`<p style="margin:-6px 0 8px;color:var(--mute);font-size:14px">Last-place trophy: “${esc(s.banner)}”</p>`:""}<p style="margin:0 0 4px;font-size:15px">Last place: <b class="neg" style="font:600 19px Oswald,sans-serif">${N(s.last)}</b></p><div class="rd">Toilet bowl final (loser finishes last)</div>${gm(f)}<div class="rd">Round 1 (losers move on)</div>${r1.map(gm).join("")}${sv?`<div class="rd">7th-place game (loser 8th)</div>${gm(sv)}`:""}</div>`}).join("");
   const tbc={},tbY=new Set(EX.toilet.map(s=>s.y)),tbIn={};HIST.seasons.filter(s=>tbY.has(s.y)).forEach(s=>s.st.forEach(r=>{tbIn[r[0]]=(tbIn[r[0]]||0)+1;tbc[r[0]]=tbc[r[0]]||{n:0,last:[],yrs:[]}}));EX.toilet.forEach(s=>{Object.entries(s.place).forEach(([id,p])=>{const c=tbc[id]=tbc[id]||{n:0,last:[],yrs:[]};c.n++;c.yrs.push(s.y);if(p===10)c.last.push(s.y)})});
+  // ---- championship rings
+  {const R=EX.rings,ord={1:"🏆",2:"2nd",3:"3rd"},lab={1:"Champion",2:"Runner-up",3:"3rd place"};
+   $("rgMvp").innerHTML=[...R.mvp].reverse().map(m=>`<div class="card aw"><h3>${m.y} Finals MVP</h3><b class="pn">${esc(m.p)}</b><p>${esc(m.pos)} · ${f2(m.pts)} pts for ${N(m.o)}</p><p style="color:var(--mute)">Won ${f2(m.tot)}–${f2(m.oppts)} over ${N(m.opp)}</p></div>`).join("");
+   const rows=Object.entries(R.players).map(([pid,v])=>{const c={1:0,2:0,3:0};v.r.forEach(x=>c[x[1]]++);return{pid,v,c}})
+     .sort((a,b)=>b.c[1]-a.c[1]||b.c[2]-a.c[2]||b.c[3]-a.c[3]||a.v.p.localeCompare(b.v.p));
+   const z=n=>n?n:"–";
+   $("rgTable").innerHTML=`<thead><tr><th>#</th><th>Player</th><th>Titles</th><th>2nd</th><th>3rd</th><th style="text-align:left">Finishes</th></tr></thead><tbody>`+rows.map((x,i)=>`<tr><td>${i+1}</td><td class="team">${esc(x.v.p)} <small style="color:var(--mute)">${esc(x.v.pos)}</small></td><td>${z(x.c[1])}</td><td>${z(x.c[2])}</td><td>${z(x.c[3])}</td><td style="text-align:left;white-space:normal">${[...x.v.r].sort((a,b)=>a[0].localeCompare(b[0])).map(r=>`<span class="ring r${r[1]}" title="${esc(lab[r[1]]+" with "+name(r[2]))}">${ord[r[1]]} ${r[0]} · ${N(r[2])}</span>`).join("")}</td></tr>`).join("")+`</tbody>`}
   $("tbTable").innerHTML=`<thead><tr><th>#</th><th>Manager</th><th>Toilet bowls</th><th>Last place</th><th style="text-align:left">Seasons</th></tr></thead><tbody>`+Object.entries(tbc).sort((a,b)=>b[1].last.length-a[1].last.length||b[1].n-a[1].n||(tbIn[b[0]]||0)-(tbIn[a[0]]||0)).map(([id,c],i)=>`<tr><td>${i+1}</td><td class="team">${N(id)}</td><td>${c.n}</td><td>${c.last.length?c.last.join(", "):"–"}</td><td style="text-align:left">${c.n?c.yrs.join(", "):`<span style="color:var(--mute)">Never (${tbIn[id]||0} season${tbIn[id]===1?"":"s"})</span>`}</td></tr>`).join("")+`</tbody>`;
   // ---- drafts
   const DR=EX.drafts,done=DR.filter(c=>!c.fresh),allP=done.flatMap(c=>c.picks.map(p=>({...p,y:c.y})));
@@ -1193,8 +1210,11 @@ function renderLookup(name){
   $("plQuick").onclick=e=>{const b=e.target.closest("button");if(b)pick(list.find(h=>h.pid===b.dataset.p))};
   const acq=r=>{const k=r[3],x=r[4];if(k==="trade")return`<span class="badge">Trade ${esc(x)}${r[5]?` from ${N(r[5])}`:""}</span>`;if(k==="waiver")return`<span class="badge">Waiver claim ${esc(x)}</span>`;if(k==="free agent")return`<span class="badge">Free agent pickup</span>`;if(k==="rookie draft")return`<span class="badge">Rookie draft ${esc(x)}</span>`;if(k==="startup draft")return`<span class="badge">Startup draft, ${esc(x)}</span>`;if(k==="handover")return`<span class="badge">Took over the team${r[5]?` from ${N(r[5])}`:""}</span>`;return k?`<span class="badge">${esc(k)}</span>`:""};
   function show(pid){const v=P[pid];if(!v)return;window.__curPlayer=pid;const[n,pos,nfl,age,rows,best,tot,trs]=v,cur=rows[rows.length-1][9]==="current"?rows[rows.length-1][0]:null,mgrs=new Set(rows.map(r=>r[0])).size,starts=rows.reduce((a,r)=>a+r[6],0),wks=rows.reduce((a,r)=>a+r[8],0);
-    const b=best[0];
-    $("plCard").innerHTML=`<div class="card pcard"><div class="phead"><h3>${esc(n)}</h3><p>${esc(pos)} · ${esc(nfl)}${age?` · age ${age}`:""} · ${cur?`on <b style="color:var(--ink)">${N(cur)}</b> now`:"not on a roster now"}</p></div>
+    const b=best[0],rg=(EX.rings.players[pid]||{r:[]}).r,mv=EX.rings.mvp.filter(m=>m.pid===pid);
+    const rgH=[1,2,3].map(k=>{const xs=rg.filter(r=>r[1]===k).sort((a,c)=>a[0].localeCompare(c[0]));if(!xs.length)return"";const lab={1:"🏆 Champion",2:"2nd place",3:"3rd place"}[k];
+      const by={};xs.forEach(r=>(by[r[2]]=by[r[2]]||[]).push(r[0]));return`<span class="ring r${k}">${lab} ${Object.entries(by).map(([o,ys])=>`${ys.join(", ")} (${N(o)})`).join(", ")}</span>`}).join("")
+      +mv.map(m=>`<span class="ring mvp">⭐ ${m.y} Finals MVP</span>`).join("");
+    $("plCard").innerHTML=`<div class="card pcard"><div class="phead"><h3>${esc(n)}</h3><p>${esc(pos)} · ${esc(nfl)}${age?` · age ${age}`:""} · ${cur?`on <b style="color:var(--ink)">${N(cur)}</b> now`:"not on a roster now"}</p>${rgH?`<p style="margin-top:6px">${rgH}</p>`:""}</div>
       <div class="awards" style="margin-bottom:18px">${[["Starter points here",f1(tot),`for ${mgrs} manager${mgrs>1?"s":""}`],["Starts",starts,`${wks} weeks on a roster`],["Best game",b?f2(b[0]):"–",b?`${b[1]} · ${b[3]||"Week "+b[2]} for ${name(b[4])}`:"never started"],["Teams",rows.length===mgrs?mgrs:`${mgrs} (${rows.length} stints)`,trs.filter(x=>!x[5]).length?`traded ${trs.filter(x=>!x[5]).length} time${trs.filter(x=>!x[5]).length>1?"s":""}`:"never traded"]].map(([h,x,p])=>`<div class="card aw"><h3>${esc(h)}</h3><b>${esc(String(x))}</b><p>${esc(p)}</p></div>`).join("")}</div>
       <div class="two"><div><h3 style="font-size:22px;margin-bottom:8px">His journey</h3><ol class="journey">${rows.map(r=>`<li class="${r[9]==="current"?"now":""}"><div class="who">${N(r[0])}</div><div class="meta">${acq(r)}<span>${esc(W[r[1]])} → ${r[9]==="current"?"now":esc(W[r[2]])}</span></div><div class="meta"><span><b>${f1(r[7])}</b> pts</span><span><b>${r[6]}</b> starts</span><span><b>${r[8]}</b> weeks</span>${r[9]==="traded"?`<span class="badge red">Traded${r[10]?` to ${N(r[10])}`:" away"}</span>`:r[9]==="released"?`<span class="badge red">Released</span>`:r[9]==="handover"?`<span class="badge">Team changed managers</span>`:r[9]==="retired"?`<span class="badge">Retired${r[10]?` (${esc(r[10])})`:""}</span>`:r[9]==="left"?`<span class="badge red">Left the roster</span>${r[10]?` <small style="color:var(--mute)">(${esc(r[10])})</small>`:""}`:`<span class="badge" style="background:var(--gold);color:#fff">Current</span>`}</div>${(r[11]||[]).map(nt=>`<div class="meta" style="font-size:14px">Traded to ${N(nt[2])} in trade #${nt[1]}${nt[3]?", then sent back by the commissioner":", but stayed on the roster"}</div>`).join("")}</li>`).join("")}</ol></div>
       <div><h3 style="font-size:22px;margin-bottom:8px">Best games</h3><div class="scroll"><table><thead><tr><th>Pts</th><th>When</th><th>For</th><th>Vs</th></tr></thead><tbody>${best.map(g=>`<tr><td>${f2(g[0])}</td><td>${g[1]} · ${esc(g[3]||"Week "+g[2])}</td><td>${N(g[4])}</td><td>${N(g[5])}</td></tr>`).join("")||`<tr><td colspan="4">Never started.</td></tr>`}</tbody></table></div>
@@ -1234,6 +1254,7 @@ const HGLOSS={
   "power":"Weekly power score: 60% all-play win % to date plus 40% scoring over the last three weeks.",
   "bench":"A benched player who outscored the lowest-scoring starter he could have replaced.",
   "dynasty":"Starter points this season split by player age. Younger production means a longer window.",
+  "rings":"Counted from each roster in the final week of the playoffs, so injured, benched and taxi players get the finish too. Finals MVP is the champion's top-scoring starter in the final.",
   "toilet":"In the toilet bowl the loser of each game moves on. Lose the final and you finish last.",
   "trades":"Trades are scored by the starter points each side's new players scored for it."
 };
