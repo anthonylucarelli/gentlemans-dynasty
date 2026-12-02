@@ -4,6 +4,7 @@ Every automated rebuild of the site, newest first. Times are Central.
 
 | When | Result | Trigger | Data | Steps | Details |
 |---|---|---|---|---|---|
+| 2026-12-01 7:50 PM CST | ✅ Success | Code change | 2026 through Week 12 | build: success, publish: success | [run #23](https://github.com/anthonylucarelli/gentlemans-dynasty/actions/runs/46790315447) |
 | 2026-12-01 7:50 AM CST | ✅ Success | Weekly schedule | 2026 through Week 12 | build: success, publish: success | [run #22](https://github.com/anthonylucarelli/gentlemans-dynasty/actions/runs/46660516045) |
 | 2026-11-29 2:46 AM CST | ✅ Success | Code change | 2026 through Week 11 | build: success, publish: success | [run #21](https://github.com/anthonylucarelli/gentlemans-dynasty/actions/runs/46244141518) |
 | 2026-11-29 2:34 AM CST | ✅ Success | Code change | 2026 through Week 11 | build: success, publish: success | [run #20](https://github.com/anthonylucarelli/gentlemans-dynasty/actions/runs/46243244628) |
