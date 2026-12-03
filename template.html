@@ -1454,6 +1454,24 @@ const HGLOSS={
   setTimeout(()=>scan(document.body),0);
   document.addEventListener("click",e=>{const a=e.target.closest("a.plink");if(!a)return;e.preventDefault();e.stopPropagation();if(window.__openPlayer)window.__openPlayer(a.dataset.pid)},true);
 }
+// ---------- manager links (team names → profiles) ----------
+{
+  const SKIP="a,button,input,select,option,textarea,svg,th,nav,#tip,#plList,#mpChips,#mpCard .phead";
+  let RX=null,MAP=null,KEY="";
+  const build=()=>{const H=window.__mpHd;if(!H)return false;const m={};Object.keys(H.C).forEach(id=>{const n=H.name(id);if(n&&n.length>2&&n!=="Unknown")m[n]=id});
+    const k=Object.keys(m).sort().join("|");if(k!==KEY){KEY=k;MAP=m;RX=new RegExp("(^|[^\\w])("+Object.keys(m).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![\\w])","g")}return true};
+  const href=id=>"#m-"+mslug(HIST.former[id]||window.__mpHd.handle(id));
+  const scan=root=>{if(!build()||root.nodeType!==1||root.closest(SKIP))return;
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!n.parentElement.closest(SKIP)?1:2}),nodes=[];
+    while(w.nextNode())nodes.push(w.currentNode);
+    nodes.forEach(tn=>{const s=tn.nodeValue;RX.lastIndex=0;if(!RX.test(s))return;RX.lastIndex=0;const f=document.createDocumentFragment();let i=0,m;
+      while((m=RX.exec(s))){const st=m.index+m[1].length;if(st>i)f.append(s.slice(i,st));const id=MAP[m[2]],a=document.createElement("a");a.className="mplink";a.href=href(id);a.textContent=m[2];a.title="Manager profile: "+m[2];f.append(a);i=st+m[2].length}
+      if(i<s.length)f.append(s.slice(i));tn.replaceWith(f)})};
+  let q=new Set(),tm=0;
+  new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)q.add(n)}));clearTimeout(tm);tm=setTimeout(()=>{const a=[...q];q.clear();a.forEach(n=>n.isConnected&&scan(n))},90)}).observe(document.body,{childList:true,subtree:true});
+  setTimeout(()=>scan(document.body),120);
+  document.addEventListener("click",e=>{const a=e.target.closest("a.mplink");if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;if(location.hash===a.getAttribute("href")){e.preventDefault();if(window.__reveal)window.__reveal("profiles");$("profiles").scrollIntoView()}});
+}
 // ---------- sortable tables ----------
 {
   const RND={Quarterfinal:15,Semifinal:16,Final:17,"3rd-place game":17,"5th-place game":16};
